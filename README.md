@@ -4,7 +4,7 @@
 ![GitHub commits since latest release](https://img.shields.io/github/commits-since/rangodisco/yhar/latest)
 ![GitHub last commit](https://img.shields.io/github/last-commit/rangodisco/yhar)
 
-<img src="screenshot.png" alt="Screenshot of Yhar" />
+<img src="screenshot_v2.png" alt="Screenshot of Yhar" />
 
 > [!WARNING]
 > This project is still in under heavy development and not ready be used by anyone else. It's not complete and nothing is made easy for others to use.

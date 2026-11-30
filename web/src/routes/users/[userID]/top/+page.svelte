@@ -27,9 +27,9 @@
                 <StatCard title="Avg listens per day" description={data.avgDailyScrobbles.avgCount.toFixed(2)}/>
                 <StatCard title="Tracks listened" description={data.totalDistinctTracksCount.totalCount.toString()}/>
             </div>
-            <div class="flex flex-col overflow-scroll lg:w-2/3">
+            <div class="flex flex-col overflow-scroll w-full">
                 <span class="font-medium text-muted-foreground mb-2">{data.yearlyScrobbleCount}
-                    scrobbles in the last year</span>
+                    listens in the last year</span>
                 <Heatmap data={data.timeline}/>
             </div>
         </div>

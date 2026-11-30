@@ -6,12 +6,13 @@
     import SvelteHead from "#lib/components/SvelteHead.svelte";
     import MusicBrainzLogo from "#lib/components/logo/MusicBrainzLogo.svelte";
     import {Button} from "#lib/components/ui/button/index.js";
+    import Heatmap from "#lib/components/heatmap/Heatmap.svelte";
 
     let {data} = $props();
 </script>
 
 <SvelteHead title={data.album.title} description="Top tracks for {data.album.title}"/>
-<main class="flex flex-col gap-8">
+<div class="flex flex-col gap-8">
     <section class="flex items-center gap-4">
         <UploadableImage
                 pictureUrl={`${data.album.pictureDomain}/images/${data.album.picturePath}`}
@@ -46,8 +47,17 @@
                     <MusicBrainzLogo/>
                 </Button>
             {/if}
+            <div class="hidden overflow-scroll w-full xl:flex">
+                <Heatmap data={data.timeline}/>
+            </div>
         </div>
     </section>
+
+    <div class="flex flex-col overflow-scroll w-full xl:hidden">
+		                <span class="font-medium text-muted-foreground mb-2">{data.yearlyScrobbleCount}
+                            listens in the last year</span>
+        <Heatmap data={data.timeline}/>
+    </div>
 
     <div class="flex flex-col gap-8">
         <!--TOP TRACKS-->
@@ -68,4 +78,4 @@
             </div>
         </ContentListWrapper>
     </div>
-</main>
+</div>

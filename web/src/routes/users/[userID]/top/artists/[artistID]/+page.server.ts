@@ -42,12 +42,18 @@ export const load: PageServerLoad = async ({ params, cookies, locals }) => {
 		null
 	);
 
+	const yearlyScrobbleCount = timeline.reduce(
+		(n, { listenedCount }) => n + (listenedCount || 0),
+		0
+	);
+
 	return {
 		artist: artists.results[0],
 		albums,
 		tracks,
 		history,
 		user: locals.user,
-		timeline
+		timeline,
+		yearlyScrobbleCount
 	};
 };

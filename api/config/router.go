@@ -47,8 +47,9 @@ func SetupRouter(
 	subsonic := protected.Group("/subsonic")
 	subsonic.GET("/getNowPlaying", middlewares.RequirePermissions([]string{"MANUAL_SCROBBLE"}), h.Scrobble.ManualNowPlayingPoll)
 
-	// CRUD
+	// Scrobbles
 	protected.DELETE("/scrobbles/:id", h.Scrobble.Delete)
+	protected.POST("/scrobbles", middlewares.RequirePermissions([]string{"MANUAL_SCROBBLE"}), h.Scrobble.Create)
 
 	// Search
 	protected.GET("/contents/search", h.Search.Search)

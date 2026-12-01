@@ -36,6 +36,26 @@ func (h *ScrobbleHandler) ManualNowPlayingPoll(c *gin.Context) {
 	return
 }
 
+func (h *ScrobbleHandler) Create(c *gin.Context) {
+	var entry services.UnifiedScrobbleEntry
+
+	err := c.ShouldBindBodyWithJSON(&entry)
+	if err != nil {
+		common.RespondWithError(c, 400, err, "Invalid request body")
+		return
+	}
+
+	_, err = h.service.HandleNewScrobble(c.Request.Context(), &entry)
+	if err != nil {
+		common.RespondWithError(c, 500, err, "Unable to create scrobble")
+		return
+	}
+
+	common.RespondWithData(c, 201, gin.H{
+		"success": true,
+	})
+}
+
 func (h *ScrobbleHandler) Delete(c *gin.Context) {
 	ctx := c.Request.Context()
 	id := c.Param("id")

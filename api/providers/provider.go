@@ -97,12 +97,12 @@ func sendRequest(ctx context.Context, url string, limiter *rate.Limiter, userAge
 	defer func(Body io.ReadCloser) {
 		err := Body.Close()
 		if err != nil {
-			log.Printf("unable to close body : %v", err)
+			log.Printf("unable to close body: %v", err)
 		}
 	}(resp.Body)
 
 	if resp.StatusCode != http.StatusOK {
-		return fmt.Errorf("unable execute request :%s", resp.Status)
+		return fmt.Errorf("unable to execute request: %s", resp.Status)
 	}
 
 	body, err := io.ReadAll(resp.Body)

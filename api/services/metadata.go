@@ -105,7 +105,7 @@ func (s *MetadataService) buildManualProviderInfos(infos *providers.ScrobbleData
 	if err != nil {
 		return nil, err
 	}
-	artists := []providers.ArtistMetadata{{Name: infos.Artist, SortName: infos.Artist, ImageUrl: "", Genres: make([]string, 0), MBID: infos.MBID}}
+	artists := []providers.ArtistMetadata{{Name: infos.Artist, SortName: infos.Artist, ImageUrl: "", Genres: make([]string, 0), MBID: nil}}
 	return &providers.InfoResponse{
 		Track: providers.TrackMetadata{
 			Title:   infos.Title,

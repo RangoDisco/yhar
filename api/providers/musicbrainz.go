@@ -282,7 +282,7 @@ func (p *MusicBrainzProvider) getReleaseDetails(ctx context.Context, releaseID s
 	var details releaseWithDetails
 	err := sendRequest(ctx, endpoint, p.limiter, &p.userAgent, params, &details)
 	if err != nil {
-		return nil, fmt.Errorf("fetch release details: %w", err)
+		return nil, fmt.Errorf("unable to fetch release details: %w", err)
 	}
 
 	// Also fetch the album cover

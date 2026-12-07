@@ -8,7 +8,7 @@ export const load: PageServerLoad = async ({ url, params, cookies }) => {
 	const { userID } = params;
 	const page = url.searchParams.get('page') ?? '1';
 	const period = url.searchParams.get('period') ?? 'week';
-	const artist = url.searchParams.get('artist') ?? '';
+	const artist = url.searchParams.get('artists') ?? '';
 
 	const tracks = await fetcher<Paginated<Track>>(
 		`${API_URL}/users/${userID}/stats/tracks/top?period=${period}&page=${page}&artists=${artist}&limit=10`,

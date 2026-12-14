@@ -84,9 +84,8 @@ func NewMusicBrainzProvider() MetadataProvider {
 		name:         "musicbrainz",
 		baseURL:      baseURL,
 		coverBaseURL: coverBaseURL,
-		// TODO: change
-		userAgent: "yhar/" + version,
-		limiter:   rate.NewLimiter(rate.Every(requestsPerSecond*time.Second), burstSize),
+		userAgent:    "yhar/" + version + " - https://github.com/rangodisco/yhar",
+		limiter:      rate.NewLimiter(rate.Every(requestsPerSecond*time.Second), burstSize),
 	}
 }
 

@@ -27,20 +27,24 @@ func SetupSentry() {
 }
 
 func SetupLogger(ctx context.Context) {
-	var minLevel slog.Level
 	var logger *slog.Logger
 
 	switch gin.Mode() {
 	case gin.DebugMode:
-		minLevel = slog.LevelDebug
 		logger = slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{
-			Level: minLevel}))
+			Level: slog.LevelDebug}))
 	default:
-		handler := sentryslog.Option{
-			LogLevel:  []slog.Level{slog.LevelInfo, slog.LevelWarn, slog.LevelWarn, slog.LevelError, sentryslog.LevelFatal},
-			AddSource: true,
-		}.NewSentryHandler(ctx)
-		logger = slog.New(handler)
+		if os.Getenv("SENTRY_DSN") != "" {
+			handler := sentryslog.Option{
+				LogLevel:  []slog.Level{slog.LevelInfo, slog.LevelWarn, slog.LevelWarn, slog.LevelError, sentryslog.LevelFatal},
+				AddSource: true,
+			}.NewSentryHandler(ctx)
+			logger = slog.New(handler)
+		} else {
+			logger = slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{
+				Level: slog.LevelError}))
+		}
 	}
+
 	slog.SetDefault(logger)
 }

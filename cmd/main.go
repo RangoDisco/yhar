@@ -43,10 +43,12 @@ func main() {
 		gin.SetMode(gin.TestMode)
 	case gin.ReleaseMode:
 		gin.SetMode(gin.ReleaseMode)
-		config.SetupSentry()
-		// Flush buffered events before the program terminates.
-		// Set the timeout to the maximum duration the program can afford to wait.
-		defer sentry.Flush(10 * time.Second)
+		if os.Getenv("SENTRY_DSN") != "" {
+			config.SetupSentry()
+			// Flush buffered events before the program terminates.
+			// Set the timeout to the maximum duration the program can afford to wait.
+			defer sentry.Flush(10 * time.Second)
+		}
 	}
 
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -71,6 +73,7 @@ func main() {
 	}
 
 	config.SetupLogger(ctx)
+
 	// Start router
 	r := config.SetupRouter(serverServices, handlers, middlewares.Authenticate(serverServices.Auth))
 

@@ -6,7 +6,7 @@ testdata_dir = "testdata"
 tmp_dir = "tmp"
 
 [build]
-bin = "./tmp/main"
+entrypoint = "./tmp/main"
 cmd = "CGO_ENABLED=0 go build -gcflags=all=\"-N -l\" -o ./tmp/main ./cmd/."
 delay = 1000
 exclude_dir = ["assets", "tmp", "vendor", "testdata", "web"]

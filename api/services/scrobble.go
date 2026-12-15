@@ -110,7 +110,7 @@ func (s *ScrobbleService) GetByID(ctx context.Context, id int64, user *request.U
 		return nil, err
 	}
 
-	if scrobble.UserID != user.ID && user.Role.Name != "ADMIN" {
+	if scrobble.UserID != user.ID && user.Role.Name != models.RoleAdmin {
 		return nil, gorm.ErrRecordNotFound
 	}
 

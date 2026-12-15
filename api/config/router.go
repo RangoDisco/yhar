@@ -7,6 +7,7 @@ import (
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 	"github.com/rangodisco/yhar/api/middlewares"
+	"github.com/rangodisco/yhar/api/models"
 )
 
 func SetupRouter(
@@ -35,21 +36,21 @@ func SetupRouter(
 	protected.Use(authMiddleware)
 
 	// Image
-	protected.POST("/images", middlewares.RequirePermissions([]string{"IMAGE_UPLOAD"}), h.Image.Upload)
+	protected.POST("/images", middlewares.RequirePermissions([]models.PermissionName{models.PermissionImageUpload}), h.Image.Upload)
 
 	// Artists
-	protected.PATCH("/artists/:id", middlewares.RequirePermissions([]string{"UPDATE_ARTIST"}), h.Artist.Update)
+	protected.PATCH("/artists/:id", middlewares.RequirePermissions([]models.PermissionName{models.PermissionUpdateArtist}), h.Artist.Update)
 
 	// Albums
-	protected.PATCH("/albums/:id", middlewares.RequirePermissions([]string{"UPDATE_ALBUM"}), h.Album.Update)
+	protected.PATCH("/albums/:id", middlewares.RequirePermissions([]models.PermissionName{models.PermissionUpdateAlbum}), h.Album.Update)
 
 	// THIRDPARTY
 	subsonic := protected.Group("/subsonic")
-	subsonic.GET("/getNowPlaying", middlewares.RequirePermissions([]string{"MANUAL_SCROBBLE"}), h.Scrobble.ManualNowPlayingPoll)
+	subsonic.GET("/getNowPlaying", middlewares.RequirePermissions([]models.PermissionName{models.PermissionManualScrobble}), h.Scrobble.ManualNowPlayingPoll)
 
 	// Scrobbles
 	protected.DELETE("/scrobbles/:id", h.Scrobble.Delete)
-	protected.POST("/scrobbles", middlewares.RequirePermissions([]string{"MANUAL_SCROBBLE"}), h.Scrobble.Create)
+	protected.POST("/scrobbles", middlewares.RequirePermissions([]models.PermissionName{models.PermissionManualScrobble}), h.Scrobble.Create)
 
 	// Search
 	protected.GET("/contents/search", h.Search.Search)

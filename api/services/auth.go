@@ -107,7 +107,7 @@ func (s *AuthService) HandleUserLogin(ctx context.Context, request request.Login
 		return "", "", errors.New("invalid password")
 	}
 
-	token, refresh, err := s.CreateTokens(user.ID, user.Username, user.Role.Name)
+	token, refresh, err := s.CreateTokens(user.ID, user.Username, string(user.Role.Name))
 	if err != nil {
 		return "", "", err
 	}

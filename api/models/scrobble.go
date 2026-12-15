@@ -35,7 +35,7 @@ func (so scrobbleOrigin) Value() (driver.Value, error) {
 type Scrobble struct {
 	Timestamps
 	ID          int64          `json:"id" gorm:"primary_key;autoIncrement"`
-	Origin      scrobbleOrigin `json:"origin" gorm:"type:scrobble_origin;not null"`
+	Origin      scrobbleOrigin `json:"origin" gorm:"type:varchar(20);not null"`
 	TrackID     int64          `gorm:"index"`
 	Track       Track          `json:"track" gorm:"foreignKey:TrackID;references:ID;"`
 	UserID      int64          `gorm:"index"`

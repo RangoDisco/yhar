@@ -40,7 +40,7 @@ type Album struct {
 	Timestamps
 	ID            int64     `json:"id" gorm:"primary_key;autoIncrement"`
 	Title         string    `json:"title" gorm:"type:varchar(150);not null"`
-	Type          AlbumType `json:"type" gorm:"type:album_type;not null"`
+	Type          AlbumType `json:"type" gorm:"type:varchar(20);not null"`
 	Artists       []Artist  `json:"artists" gorm:"many2many:artist_albums;"`
 	Genres        []Genre   `json:"genres" gorm:"many2many:album_genres;"`
 	PictureID     *int64

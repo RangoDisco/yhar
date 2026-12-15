@@ -15,11 +15,12 @@ import (
 )
 
 type AuthService struct {
-	repo *repositories.UserRepository
+	repo     *repositories.UserRepository
+	roleRepo *repositories.RoleRepository
 }
 
-func NewAuthService(u *repositories.UserRepository) *AuthService {
-	return &AuthService{repo: u}
+func NewAuthService(u *repositories.UserRepository, r *repositories.RoleRepository) *AuthService {
+	return &AuthService{repo: u, roleRepo: r}
 }
 
 func (s *AuthService) EncryptPassword(password string) (string, error) {
@@ -153,4 +154,57 @@ func (s *AuthService) GetUserFromToken(ctx context.Context, token *jwt.Token) (*
 	}
 
 	return user, nil
+}
+
+func (s *AuthService) RegisterUser(ctx context.Context, body request.RegisterRequest) (*models.User, error) {
+	user, err := s.buildUser(ctx, body)
+	if err != nil {
+		return nil, err
+	}
+
+	err = s.repo.Persist(ctx, user)
+	if err != nil {
+		return nil, err
+	}
+
+	return user, nil
+}
+
+func (s *AuthService) RegisterFirstUser(ctx context.Context, body request.RegisterRequest) (*models.User, error) {
+	body.Role = models.RoleAdmin
+
+	user, err := s.buildUser(ctx, body)
+	if err != nil {
+		return nil, err
+	}
+
+	err = s.repo.PersistFirstUser(ctx, user)
+	if err != nil {
+		return nil, err
+	}
+
+	return user, nil
+}
+
+func (s *AuthService) buildUser(ctx context.Context, body request.RegisterRequest) (*models.User, error) {
+	role, err := s.roleRepo.FindOneBy(ctx, []repositories.QueryFilter{
+		{Key: "name", Value: body.Role},
+	})
+	if err != nil {
+		return nil, fmt.Errorf("unable to find role: %w", err)
+	}
+
+	hashedPassword, err := s.EncryptPassword(body.Password)
+	if err != nil {
+		return nil, err
+	}
+
+	return &models.User{
+		Username:   body.Username,
+		Password:   hashedPassword,
+		Origin:     models.UserLocal,
+		RoleID:     role.ID,
+		ExternalID: body.ExternalID,
+		IsPublic:   body.IsPublic,
+	}, nil
 }

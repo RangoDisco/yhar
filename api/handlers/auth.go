@@ -47,7 +47,7 @@ func (h *AuthHandler) Refresh(c *gin.Context) {
 	var body request.RefreshRequest
 	err := c.ShouldBindJSON(&body)
 	if err != nil {
-		common.RespondWithError(c, http.StatusBadRequest, err, "Invalid body")
+		common.RespondWithError(c, http.StatusBadRequest, err, err.Error())
 		return
 	}
 
@@ -58,4 +58,23 @@ func (h *AuthHandler) Refresh(c *gin.Context) {
 	}
 
 	common.RespondWithData(c, http.StatusOK, &RefreshResponse{AccessToken: token})
+}
+
+func (h *AuthHandler) RegisterFirstUser(c *gin.Context) {
+	ctx := c.Request.Context()
+
+	var body request.RegisterRequest
+	err := c.ShouldBindJSON(&body)
+	if err != nil {
+		common.RespondWithError(c, http.StatusBadRequest, err, err.Error())
+		return
+	}
+
+	user, err := h.service.RegisterFirstUser(ctx, body)
+	if err != nil {
+		common.RespondWithError(c, http.StatusInternalServerError, err, "Unable to register first user")
+		return
+	}
+
+	common.RespondWithData(c, http.StatusCreated, gin.H{"userID": user.ID})
 }

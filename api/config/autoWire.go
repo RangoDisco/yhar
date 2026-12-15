@@ -11,16 +11,18 @@ import (
 )
 
 type Repositories struct {
-	Album    *repositories.AlbumRepository
-	Artist   *repositories.ArtistRepository
-	Genre    *repositories.GenreRepository
-	Image    *repositories.ImageRepository
-	Scrobble *repositories.ScrobbleRepository
-	Search   *repositories.SearchRepository
-	Session  *repositories.SessionRepository
-	Stats    *repositories.StatsRepository
-	Track    *repositories.TrackRepository
-	User     *repositories.UserRepository
+	Album     *repositories.AlbumRepository
+	Artist    *repositories.ArtistRepository
+	Genre     *repositories.GenreRepository
+	Image     *repositories.ImageRepository
+	Parameter *repositories.ParameterRepository
+	Role      *repositories.RoleRepository
+	Scrobble  *repositories.ScrobbleRepository
+	Search    *repositories.SearchRepository
+	Session   *repositories.SessionRepository
+	Stats     *repositories.StatsRepository
+	Track     *repositories.TrackRepository
+	User      *repositories.UserRepository
 }
 
 type Services struct {
@@ -30,6 +32,7 @@ type Services struct {
 	Genre         *services.GenreService
 	Image         *services.ImageService
 	Metadata      *services.MetadataService
+	Parameter     *services.ParameterService
 	Scrobble      *services.ScrobbleService
 	ScrobbleStats *services.ScrobbleStatsService
 	Search        *services.SearchService
@@ -44,6 +47,7 @@ type Handlers struct {
 	Auth          *handlers.AuthHandler
 	Health        *handlers.HealthHandler
 	Image         *handlers.ImageHandler
+	Parameter     *handlers.ParameterHandler
 	Scrobble      *handlers.ScrobbleHandler
 	ScrobbleStats *handlers.ScrobbleStatsHandler
 	Search        *handlers.SearchHandler
@@ -60,16 +64,18 @@ type Importers struct {
 
 func AutoWire(db *gorm.DB) (*Repositories, *Services, *Handlers, *Pollers, *Importers) {
 	repos := &Repositories{
-		Scrobble: repositories.NewScrobbleRepository(db),
-		Album:    repositories.NewAlbumRepository(db),
-		Artist:   repositories.NewArtistRepository(db),
-		Genre:    repositories.NewGenreRepository(db),
-		Image:    repositories.NewImageRepository(db),
-		User:     repositories.NewUserRepository(db),
-		Track:    repositories.NewTrackRepository(db),
-		Stats:    repositories.NewStatsRepository(db),
-		Search:   repositories.NewSearchRepository(db),
-		Session:  repositories.NewSessionRepository(db),
+		Scrobble:  repositories.NewScrobbleRepository(db),
+		Album:     repositories.NewAlbumRepository(db),
+		Artist:    repositories.NewArtistRepository(db),
+		Genre:     repositories.NewGenreRepository(db),
+		Image:     repositories.NewImageRepository(db),
+		Parameter: repositories.NewParameterRepository(db),
+		User:      repositories.NewUserRepository(db),
+		Track:     repositories.NewTrackRepository(db),
+		Stats:     repositories.NewStatsRepository(db),
+		Search:    repositories.NewSearchRepository(db),
+		Session:   repositories.NewSessionRepository(db),
+		Role:      repositories.NewRoleRepository(db),
 	}
 
 	pvds := []providers.MetadataProvider{
@@ -79,7 +85,7 @@ func AutoWire(db *gorm.DB) (*Repositories, *Services, *Handlers, *Pollers, *Impo
 
 	imageService := services.NewImageService(repos.Image)
 	genreService := services.NewGenreService(repos.Genre)
-	authService := services.NewAuthService(repos.User)
+	authService := services.NewAuthService(repos.User, repos.Role)
 	albumService := services.NewAlbumService(repos.Album, imageService)
 	artistService := services.NewArtistService(repos.Artist, imageService, genreService)
 	metaService := services.NewMetadataService(pvds)
@@ -89,6 +95,7 @@ func AutoWire(db *gorm.DB) (*Repositories, *Services, *Handlers, *Pollers, *Impo
 	scrobbleService := services.NewScrobbleService(repos.Scrobble, userService, trackService, artistService, albumService, metaService)
 	sessionService := services.NewSessionService(repos.Session, scrobbleService)
 	searchService := services.NewSearchService(repos.Search)
+	paramService := services.NewParameterService(repos.Parameter)
 
 	svs := &Services{
 		Album:         albumService,
@@ -97,6 +104,7 @@ func AutoWire(db *gorm.DB) (*Repositories, *Services, *Handlers, *Pollers, *Impo
 		Genre:         genreService,
 		Image:         imageService,
 		Metadata:      metaService,
+		Parameter:     paramService,
 		Scrobble:      scrobbleService,
 		ScrobbleStats: scrobbleStatsService,
 		Search:        searchService,
@@ -115,6 +123,7 @@ func AutoWire(db *gorm.DB) (*Repositories, *Services, *Handlers, *Pollers, *Impo
 		Artist:        handlers.NewArtistHandler(svs.Artist),
 		Health:        handlers.NewHealthHandler(),
 		Image:         handlers.NewImageHandler(svs.Image),
+		Parameter:     handlers.NewParameterHandler(svs.Parameter),
 		User:          handlers.NewUserHandler(svs.Auth),
 		Scrobble:      handlers.NewScrobbleHandler(plrs.Subsonic, svs.Scrobble),
 		ScrobbleStats: handlers.NewScrobbleStatsHandler(svs.ScrobbleStats),

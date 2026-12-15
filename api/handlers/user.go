@@ -48,3 +48,22 @@ func (h *UserHandler) GetUser(c *gin.Context) {
 
 	common.RespondWithData(c, http.StatusOK, &GetUserResponse{User: UserWithID{user.ID}})
 }
+
+func (h *UserHandler) CreateUser(c *gin.Context) {
+	ctx := c.Request.Context()
+
+	var input request.RegisterRequest
+	if err := c.ShouldBindJSON(&input); err != nil {
+		common.RespondWithError(c, http.StatusBadRequest, err, err.Error())
+		return
+	}
+
+	user, err := h.authService.RegisterUser(ctx, input)
+	if err != nil {
+		common.RespondWithError(c, http.StatusInternalServerError, err, "Unable to register user")
+		return
+	}
+
+	common.RespondWithData(c, http.StatusCreated, gin.H{"userID": user.ID})
+
+}

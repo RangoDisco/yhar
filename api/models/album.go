@@ -42,7 +42,7 @@ type Album struct {
 	Title         string    `json:"title" gorm:"type:varchar(150);not null"`
 	Type          AlbumType `json:"type" gorm:"type:varchar(20);not null"`
 	Artists       []Artist  `json:"artists" gorm:"many2many:artist_albums;"`
-	Genres        []Genre   `json:"genres" gorm:"many2many:album_genres;"`
+	Genres        []Genre   `json:"genres" gorm:"many2many:	album_genres;"`
 	PictureID     *int64
 	Picture       Image   `json:"picture" gorm:"foreignkey:PictureID"`
 	MusicBrainzID *string `json:"music_brainz_id" gorm:"uniqueIndex"`

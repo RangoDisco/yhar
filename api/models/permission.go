@@ -12,6 +12,7 @@ const (
 	PermissionUpdateAlbum    PermissionName = "UPDATE_ALBUM"
 	PermissionImageUpload    PermissionName = "IMAGE_UPLOAD"
 	PermissionManualScrobble PermissionName = "MANUAL_SCROBBLE"
+	PermissionCreateUser     PermissionName = "CREATE_USER"
 )
 
 func (pn *PermissionName) Scan(value interface{}) error {

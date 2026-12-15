@@ -17,6 +17,8 @@ func SetupRouter(
 ) *gin.Engine {
 	r := gin.New()
 
+	r.Static("/images", "images")
+
 	api := r.Group("/api")
 	api.Use(sentrygin.New(sentrygin.Options{Repanic: true}))
 	api.Use(middlewares.LoggerMiddleware())
@@ -25,14 +27,16 @@ func SetupRouter(
 	api.Use(middlewares.RateLimiter())
 	api.Use(middlewares.TimeoutMiddleware(10 * time.Second))
 
-	r.Static("/images", "images")
+	api.GET("/health", h.Health.Check)
 
-	r.GET("/health", h.Health.Check)
+	params := api.Group("/parameters")
+	params.GET("/setup", h.Parameter.GetIsSetup)
 
 	// AUTH
 	auth := api.Group("/auth")
 	auth.POST("/login", h.Auth.Login)
 	auth.POST("/refresh", h.Auth.Refresh)
+	auth.POST("/register-first", h.Auth.RegisterFirstUser)
 
 	protected := api.Group("/")
 	protected.Use(authMiddleware)
@@ -58,6 +62,7 @@ func SetupRouter(
 	protected.GET("/contents/search", h.Search.Search)
 
 	// USER DATA
+	protected.POST("/users", middlewares.RequirePermissions([]models.PermissionName{models.PermissionCreateUser}), h.User.CreateUser)
 	user := protected.Group("/users/:userID")
 	user.Use(middlewares.CheckUserPrivacy(s.User))
 

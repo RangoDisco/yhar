@@ -14,7 +14,7 @@ type AlbumRepository struct {
 
 func NewAlbumRepository(Db *gorm.DB) *AlbumRepository {
 	return &AlbumRepository{
-		BaseRepository: BaseRepository[models.Album]{Db: Db, Table: "albums"},
+		Db: Db, Table: "albums",
 	}
 }
 

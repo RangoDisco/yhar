@@ -9,7 +9,13 @@ import (
 
 func SeedData(db *gorm.DB) error {
 	seedRoles(db)
+
 	err := seedPermissions(db)
+	if err != nil {
+		return err
+	}
+
+	err = seedParameters(db)
 	if err != nil {
 		return err
 	}
@@ -39,6 +45,7 @@ func seedPermissions(db *gorm.DB) error {
 		models.PermissionUpdateAlbum,
 		models.PermissionImageUpload,
 		models.PermissionManualScrobble,
+		models.PermissionCreateUser,
 	}
 
 	for _, n := range pn {
@@ -64,5 +71,20 @@ func seedPermissions(db *gorm.DB) error {
 		}
 	}
 
+	return nil
+}
+
+func seedParameters(db *gorm.DB) error {
+	p := []models.ParameterKey{models.ParameterSetupCompleted}
+
+	for _, k := range p {
+		var param models.Parameter
+		result := db.Where("key = ?", k).First(&param)
+
+		if errors.Is(result.Error, gorm.ErrRecordNotFound) {
+			param = models.Parameter{Key: k, Value: "false"}
+			db.Create(&param)
+		}
+	}
 	return nil
 }

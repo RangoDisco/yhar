@@ -17,6 +17,7 @@ func SetupSchema(db *gorm.DB) error {
 		&models.Role{},
 		&models.Permission{},
 		&models.Session{},
+		&models.Parameter{},
 	)
 	if err != nil {
 		return err

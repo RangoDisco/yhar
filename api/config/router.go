@@ -27,6 +27,8 @@ func SetupRouter(
 
 	r.Static("/images", "images")
 
+	r.GET("/health", h.Health.Check)
+
 	// AUTH
 	auth := api.Group("/auth")
 	auth.POST("/login", h.Auth.Login)

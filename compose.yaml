@@ -1,27 +1,59 @@
 services:
+  database:
+    image: 'postgres:latest'
+    ports: [ "54020:5432" ]
+    expose:
+      - 5432
+    environment:
+      - POSTGRES_DB=${DB_NAME}
+      - POSTGRES_USER=${DB_USER}
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+    volumes:
+      - db:/var/lib/postgresql
+    networks:
+        - yhar_network
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
   api:
     environment:
-      - APP_VERSION=${APP_VERSION}
-      - JWT_SECRET=${JWT_SECRET}
+      - JWT_SECRET=${JWT_SECRET:-super_secret_but_change_me}
       - BASE_URL=${BASE_URL}
-      - YHAR_DB_NAME=${YHAR_DB_NAME}
-      - YHAR_DB_PASSWORD=${YHAR_DB_PASSWORD}
-      - YHAR_DB_USER=${YHAR_DB_USER}
-      - YHAR_DB_HOST=${YHAR_DB_HOST}
-      - YHAR_DB_PORT=${YHAR_DB_PORT}
+      - DB_NAME=${DB_NAME}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - DB_USER=${DB_USER}
+      - DB_HOST=${DB_HOST}
+      - DB_PORT=${DB_PORT}
       - SUBSONIC_BASE_URL=${SUBSONIC_BASE_URL}
       - SUBSONIC_USER=${SUBSONIC_USER}
-      - SUBSONIC_VERSION=${SUBSONIC_VERSION}
       - SUBSONIC_PASSWORD=${SUBSONIC_PASSWORD}
-      - CONTACT_EMAIL=${CONTACT_EMAIL}
       - SENTRY_DSN=${SENTRY_DSN}
     restart: unless-stopped
     volumes:
       - ./images:/app/images
+    networks:
+        - yhar_network
+    depends_on:
+      database:
+        condition: service_healthy
+
   web:
     build:
       context: ./web/
     environment:
-      - API_URL=${API_URL}
-      - ORIGIN=${ORIGIN}
+      - API_URL=${API_URL:-http://api:8080/api}
+    networks:
+        - yhar_network
     restart: unless-stopped
+    depends_on:
+      - api
+
+volumes:
+  db:
+
+networks:
+  yhar_network:
+    driver: bridge

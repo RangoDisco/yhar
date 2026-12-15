@@ -6,6 +6,8 @@ services:
     ports:
       - "2345:2345"
       - "8080:8080"
+    expose:
+      - 8080
     volumes:
       - .:/app
     security_opt:
@@ -15,6 +17,8 @@ services:
   web:
     build:
       target: web-dev
+    environment:
+      - ORIGIN=${ORIGIN:-http://localhost:5173}
     ports:
       - "5173:5173"
     restart: unless-stopped

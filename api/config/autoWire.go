@@ -42,6 +42,7 @@ type Handlers struct {
 	Album         *handlers.AlbumHandler
 	Artist        *handlers.ArtistHandler
 	Auth          *handlers.AuthHandler
+	Health        *handlers.HealthHandler
 	Image         *handlers.ImageHandler
 	Scrobble      *handlers.ScrobbleHandler
 	ScrobbleStats *handlers.ScrobbleStatsHandler
@@ -112,11 +113,12 @@ func AutoWire(db *gorm.DB) (*Repositories, *Services, *Handlers, *Pollers, *Impo
 		Album:         handlers.NewAlbumHandler(svs.Album),
 		Auth:          handlers.NewAuthHandler(svs.Auth),
 		Artist:        handlers.NewArtistHandler(svs.Artist),
+		Health:        handlers.NewHealthHandler(),
+		Image:         handlers.NewImageHandler(svs.Image),
 		User:          handlers.NewUserHandler(svs.Auth),
 		Scrobble:      handlers.NewScrobbleHandler(plrs.Subsonic, svs.Scrobble),
 		ScrobbleStats: handlers.NewScrobbleStatsHandler(svs.ScrobbleStats),
 		Search:        handlers.NewSearchHandler(svs.Search),
-		Image:         handlers.NewImageHandler(svs.Image),
 	}
 
 	impts := &Importers{

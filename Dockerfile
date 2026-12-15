@@ -4,7 +4,8 @@ WORKDIR /app
 COPY go.mod go.sum ./
 RUN go mod download
 COPY . ./
-RUN CGO_ENABLED=0 GOOS=linux go build -o /yhar-api ./cmd/
+ARG VERSION=dev
+RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-X github.com/rangodisco/yhar/api/consts.Version=${VERSION}" -o /yhar-api ./cmd/
 
 FROM gin-build-stage AS gin-dev
 ENV GIN_MODE=debug

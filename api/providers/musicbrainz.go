@@ -6,10 +6,10 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
-	"os"
 	"strings"
 	"time"
 
+	"github.com/rangodisco/yhar/api/consts"
 	"golang.org/x/time/rate"
 )
 
@@ -79,12 +79,11 @@ type MusicBrainzProvider struct {
 }
 
 func NewMusicBrainzProvider() MetadataProvider {
-	version := os.Getenv("APP_VERSION")
 	return &MusicBrainzProvider{
 		name:         "musicbrainz",
 		baseURL:      baseURL,
 		coverBaseURL: coverBaseURL,
-		userAgent:    "yhar/" + version + " - https://github.com/rangodisco/yhar",
+		userAgent:    "yhar/" + consts.Version + " - https://github.com/rangodisco/yhar",
 		limiter:      rate.NewLimiter(rate.Every(requestsPerSecond*time.Second), burstSize),
 	}
 }

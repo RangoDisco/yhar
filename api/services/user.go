@@ -33,8 +33,7 @@ func (s *UserService) GetOrCreateUser(ctx context.Context, rawUsername string) (
 
 	model := &models.User{
 		Username: username,
-		// TODO: handle enum
-		Origin: "SUBSONIC",
+		Origin:   models.UserSubsonic,
 	}
 	err = s.repo.Persist(ctx, model)
 	if err != nil {

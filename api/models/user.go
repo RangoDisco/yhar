@@ -1,5 +1,39 @@
 package models
 
+import (
+	"database/sql/driver"
+	"fmt"
+)
+
+type UserOrigin string
+
+const (
+	UserSubsonic = "SUBSONIC"
+	UserLocal    = "LOCAL"
+)
+
+func (uo *UserOrigin) Scan(value interface{}) error {
+	if value == nil {
+		*uo = ""
+		return nil
+	}
+
+	switch v := value.(type) {
+	case []byte:
+		*uo = UserOrigin(v)
+		return nil
+	case string:
+		*uo = UserOrigin(v)
+		return nil
+	default:
+		return fmt.Errorf("cannot scan type %T into UserOrigin", value)
+	}
+}
+
+func (uo UserOrigin) Value() (driver.Value, error) {
+	return string(uo), nil
+}
+
 type User struct {
 	Timestamps
 	ID         int64      `json:"id" gorm:"primary_key;autoIncrement"`

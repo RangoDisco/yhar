@@ -1,7 +1,6 @@
 package tests
 
 import (
-	"context"
 	"os"
 	"testing"
 
@@ -17,41 +16,12 @@ func init() {
 	dsn := os.Getenv("DSN")
 	db, _ := gorm.Open(postgres.Open(dsn))
 
-	alTypeRes := gorm.WithResult()
-	err := gorm.G[any](db, alTypeRes).Exec(context.Background(), "CREATE type album_type AS enum ('ALBUM', 'SINGLE', 'EP', 'COMPILATION');")
+	err := config.SetupSchema(db)
 	if err != nil {
 		panic(err)
 	}
 
-	scTypRes := gorm.WithResult()
-	err = gorm.G[any](db, scTypRes).Exec(context.Background(), "CREATE type scrobble_origin AS enum ('SUBSONIC');")
-	if err != nil {
-		panic(err)
-	}
-
-	err = db.AutoMigrate(
-		&models.Album{},
-		&models.Artist{},
-		&models.Genre{},
-		&models.Image{},
-		&models.Scrobble{},
-		&models.Track{},
-		&models.User{},
-		&models.Role{},
-		&models.Permission{},
-		&models.Session{},
-	)
-	if err != nil {
-		panic(err)
-	}
-
-	var roles = []*models.Role{{Name: "ADMIN", Permissions: []models.Permission{
-		{Name: "UPDATE_ARTIST"},
-		{Name: "UPDATE_ALBUM"},
-		{Name: "IMAGE_UPLOAD"},
-		{Name: "MANUAL_SCROBBLE"},
-	}}, {Name: "USER"}}
-	err = db.WithContext(context.Background()).CreateInBatches(&roles, 2).Error
+	err = config.SeedData(db)
 	if err != nil {
 		panic(err)
 	}

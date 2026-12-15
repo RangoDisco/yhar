@@ -18,8 +18,8 @@ import (
 
 func TestPatchAlbum(t *testing.T) {
 	db := SetupDB(t)
-	regularUser := factories.SeedUser(t, db, "regular", "123", "USER", false)
-	adminUser := factories.SeedUser(t, db, "admin", "123", "ADMIN", false)
+	regularUser := factories.SeedUser(t, db, "regular", "123", models.RoleUser, false)
+	adminUser := factories.SeedUser(t, db, "admin", "123", models.RoleAdmin, false)
 
 	tracks := factories.CreateScrobbleContent(t, db)
 	body := request.UpdateAlbumInput{Title: new("Updated title")}

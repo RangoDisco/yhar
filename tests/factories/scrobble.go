@@ -28,9 +28,9 @@ type RawTracks struct {
 }
 
 func GetStatsSeedData(t *testing.T, db *gorm.DB) (models.User, models.User) {
-	_ = SeedUser(t, db, "admin", "123", "ADMIN", false)
-	privateUser := SeedUser(t, db, "private", "123", "USER", false)
-	regularUser := SeedUser(t, db, "regular", "123", "USER", true)
+	_ = SeedUser(t, db, "admin", "123", models.RoleAdmin, false)
+	privateUser := SeedUser(t, db, "private", "123", models.RoleUser, false)
+	regularUser := SeedUser(t, db, "regular", "123", models.RoleUser, true)
 
 	tracks := CreateScrobbleContent(t, db)
 	for _, track := range tracks {

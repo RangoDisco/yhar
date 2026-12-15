@@ -10,12 +10,12 @@ import (
 	"gorm.io/gorm"
 )
 
-func SeedUser(t *testing.T, db *gorm.DB, name, password, role string, isPublic bool) models.User {
+func SeedUser(t *testing.T, db *gorm.DB, name, password string, role models.RoleName, isPublic bool) models.User {
 	t.Helper()
 
 	var roleId int64
 	switch role {
-	case "ADMIN":
+	case models.RoleAdmin:
 		roleId = 1
 	default:
 		roleId = 2

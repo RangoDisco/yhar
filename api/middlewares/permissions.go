@@ -7,9 +7,10 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/rangodisco/yhar/api/common"
 	"github.com/rangodisco/yhar/api/dto/request"
+	"github.com/rangodisco/yhar/api/models"
 )
 
-func RequirePermissions(perms []string) gin.HandlerFunc {
+func RequirePermissions(perms []models.PermissionName) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		rawUser, exists := c.Get("user")
 		if !exists {
@@ -22,7 +23,7 @@ func RequirePermissions(perms []string) gin.HandlerFunc {
 			common.RespondWithError(c, http.StatusInternalServerError, errors.New("unable to convert user to passport"), "Internal server error")
 			return
 		}
-		uPerms := make(map[string]bool)
+		uPerms := make(map[models.PermissionName]bool)
 		for _, p := range u.Role.Permissions {
 			uPerms[p.Name] = true
 		}

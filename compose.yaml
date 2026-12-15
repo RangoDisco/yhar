@@ -21,6 +21,7 @@ services:
   api:
     environment:
       - JWT_SECRET=${JWT_SECRET:-super_secret_but_change_me}
+      - REFRESH_SECRET=${REFRESH_SECRET:-super_secret_but_change_me}
       - BASE_URL=${BASE_URL}
       - DB_NAME=${DB_NAME}
       - DB_PASSWORD=${DB_PASSWORD}
@@ -30,7 +31,7 @@ services:
       - SUBSONIC_BASE_URL=${SUBSONIC_BASE_URL}
       - SUBSONIC_USER=${SUBSONIC_USER}
       - SUBSONIC_PASSWORD=${SUBSONIC_PASSWORD}
-      - SENTRY_DSN=${SENTRY_DSN}
+      - SENTRY_DSN=${SENTRY_DSN:-}
     restart: unless-stopped
     volumes:
       - ./images:/app/images
@@ -40,7 +41,7 @@ services:
       database:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/health || exit 1"]
+      test: [ "CMD-SHELL", "wget -qO- http://localhost:8080/health || exit 1" ]
       interval: 10s
       timeout: 5s
       retries: 10

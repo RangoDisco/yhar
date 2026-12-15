@@ -37,6 +37,8 @@ jobs:
           context: .
           target: gin-release
           push: true
+          build-args: |
+            VERSION=${{github.ref_name}}
           tags: |
             ghcr.io/rangodisco/yhar-api:${{github.ref_name}}
             ghcr.io/rangodisco/yhar-api:latest

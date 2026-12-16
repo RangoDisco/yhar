@@ -33,6 +33,11 @@ func SetupSchema(db *gorm.DB) error {
 		return err
 	}
 
+	err = addCalendar(db)
+	if err != nil {
+		return err
+	}
+
 	return nil
 }
 
@@ -109,4 +114,34 @@ func addViews(db *gorm.DB) error {
 		return err
 	}
 	return nil
+}
+
+func addCalendar(db *gorm.DB) error {
+	return db.Exec(`
+	CREATE TABLE IF NOT EXISTS date_calendar
+	(
+		date_id        integer  not null
+			constraint date_calendar_date_pk
+				primary key,
+		date           date     not null,
+		epoch          bigint   not null,
+		day_of_week    integer  not null,
+		day_of_month   integer  not null,
+		day_of_quarter integer  not null,
+		day_of_year    integer  not null,
+		week_of_month  integer  not null,
+		week_of_year   integer  not null,
+		month          integer  not null,
+		quarter        integer  not null,
+		year           integer  not null,
+		yyyymm         varchar  not null,
+		is_weekend     smallint not null
+	);
+
+	create index if not exists date_calendar_date_ac_idx
+		on date_calendar (date);
+
+	create index if not exists date_calendar_yyyymm_ac_idx
+		on date_calendar (yyyymm);
+`).Error
 }

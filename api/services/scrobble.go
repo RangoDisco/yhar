@@ -41,13 +41,14 @@ func NewScrobbleService(
 }
 
 type UnifiedScrobbleEntry struct {
-	Username      string    `json:"username"`
-	Title         string    `json:"title"`
-	Artist        string    `json:"artist"`
-	Album         string    `json:"album"`
-	MusicBrainzID *string   `json:"musicbrainz_id"`
-	ListenedAt    time.Time `json:"listened_at"`
-	Duration      string    `json:"duration"`
+	Username      string                `json:"username"`
+	Title         string                `json:"title"`
+	Artist        string                `json:"artist"`
+	Album         string                `json:"album"`
+	MusicBrainzID *string               `json:"musicbrainz_id"`
+	ListenedAt    time.Time             `json:"listened_at"`
+	Duration      string                `json:"duration"`
+	Origin        models.ScrobbleOrigin `json:"origin"`
 }
 
 // HandleNewScrobble takes a subsonic getNowPlaying entry, fetches/creates associated content and persists a new Scrobble
@@ -76,9 +77,14 @@ func (s *ScrobbleService) HandleNewScrobble(ctx context.Context, entry *UnifiedS
 		listenedAt = time.Now()
 	}
 
+	// Prevent empty values in db
+	if entry.Origin == "" {
+		entry.Origin = models.ScrobbleOriginUnknown
+	}
+
 	// Create and persist new scrobble
 	scrobble := &models.Scrobble{
-		Origin:      models.SUBSONIC,
+		Origin:      entry.Origin,
 		Track:       *t,
 		TrackID:     t.ID,
 		UserID:      user.ID,

@@ -50,7 +50,7 @@ func CreateScrobbles(t *testing.T, db *gorm.DB, trackID int64, userID int64, cou
 		scrobble := &models.Scrobble{
 			UserID:      userID,
 			TrackID:     trackID,
-			Origin:      "SUBSONIC",
+			Origin:      models.ScrobbleOriginSubsonic,
 			ScrobbledAt: time.Now(),
 		}
 

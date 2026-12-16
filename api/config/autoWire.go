@@ -62,7 +62,7 @@ type Importers struct {
 	Maloja importers.Importer
 }
 
-func AutoWire(db *gorm.DB) (*Repositories, *Services, *Handlers, *Pollers, *Importers) {
+func AutoWire(db *gorm.DB, env *Env) (*Repositories, *Services, *Handlers, *Pollers, *Importers) {
 	repos := &Repositories{
 		Scrobble:  repositories.NewScrobbleRepository(db),
 		Album:     repositories.NewAlbumRepository(db),
@@ -83,9 +83,9 @@ func AutoWire(db *gorm.DB) (*Repositories, *Services, *Handlers, *Pollers, *Impo
 		providers.NewDeezerProvider(),
 	}
 
-	imageService := services.NewImageService(repos.Image)
+	imageService := services.NewImageService(repos.Image, env.BaseURL)
 	genreService := services.NewGenreService(repos.Genre)
-	authService := services.NewAuthService(repos.User, repos.Role)
+	authService := services.NewAuthService(repos.User, repos.Role, env.JWTSecret, env.RefreshSecret)
 	albumService := services.NewAlbumService(repos.Album, imageService)
 	artistService := services.NewArtistService(repos.Artist, imageService, genreService)
 	metaService := services.NewMetadataService(pvds)
@@ -114,7 +114,7 @@ func AutoWire(db *gorm.DB) (*Repositories, *Services, *Handlers, *Pollers, *Impo
 	}
 
 	plrs := &Pollers{
-		Subsonic: pollers.NewSubsonicPoller(svs.Session, repos.Session),
+		Subsonic: pollers.NewSubsonicPoller(svs.Session, repos.Session, env.SubsonicBaseURL, env.SubsonicUser, env.SubsonicPassword),
 	}
 
 	hdls := &Handlers{

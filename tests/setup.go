@@ -13,7 +13,7 @@ import (
 )
 
 func init() {
-	dsn := os.Getenv("DSN")
+	dsn := os.Getenv("TEST_DSN")
 	db, _ := gorm.Open(postgres.Open(dsn))
 
 	err := config.SetupSchema(db)
@@ -30,7 +30,7 @@ func init() {
 func SetupDB(t *testing.T) *gorm.DB {
 	t.Helper()
 
-	dsn := os.Getenv("DSN")
+	dsn := os.Getenv("TEST_DSN")
 	db, _ := gorm.Open(postgres.Open(dsn))
 
 	tx := db.Begin()
@@ -42,7 +42,11 @@ func SetupRouter(t *testing.T, db *gorm.DB, caller *models.User) *gin.Engine {
 	t.Helper()
 	gin.SetMode(gin.TestMode)
 
-	_, s, h, _, _ := config.AutoWire(db)
+	_, s, h, _, _ := config.AutoWire(db, &config.Env{
+		JWTSecret:     os.Getenv("JWT_SECRET"),
+		RefreshSecret: os.Getenv("REFRESH_SECRET"),
+		BaseURL:       os.Getenv("BASE_URL"),
+	})
 
 	if caller != nil {
 		return config.SetupRouter(s, h, func(c *gin.Context) {

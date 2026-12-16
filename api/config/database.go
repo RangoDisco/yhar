@@ -2,7 +2,6 @@ package config
 
 import (
 	"fmt"
-	"os"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -14,8 +13,7 @@ import (
 var logLevel logger.LogLevel
 
 func SetupDatabase() (*gorm.DB, error) {
-	var ginMode = os.Getenv("GIN_MODE")
-	switch ginMode {
+	switch env.GinMode {
 	case gin.DebugMode:
 		logLevel = logger.Info
 		return initDatabase()
@@ -48,14 +46,8 @@ func initDatabase() (*gorm.DB, error) {
 }
 
 func openDatabaseSession() (*gorm.DB, error) {
-	name := os.Getenv("DB_NAME")
-	user := os.Getenv("DB_USER")
-	password := os.Getenv("DB_PASSWORD")
-	host := os.Getenv("DB_HOST")
-	port := os.Getenv("DB_PORT")
-
 	dsn := fmt.Sprintf("host=%s user=%s password=%s dbname=%s port=%s sslmode=disable",
-		host, user, password, name, port)
+		env.DBHost, env.DBUser, env.DBPassword, env.DBName, env.DBPort)
 
 	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{
 		Logger:         logger.Default.LogMode(logLevel),

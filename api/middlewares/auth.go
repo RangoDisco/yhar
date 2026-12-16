@@ -2,7 +2,6 @@ package middlewares
 
 import (
 	"net/http"
-	"os"
 	"strings"
 
 	"github.com/gin-gonic/gin"
@@ -11,7 +10,7 @@ import (
 	"github.com/rangodisco/yhar/api/services"
 )
 
-func Authenticate(auth *services.AuthService) gin.HandlerFunc {
+func Authenticate(auth *services.AuthService, jwtSecret string) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		ctx := c.Request.Context()
 		authHeader := c.GetHeader("Authorization")
@@ -22,8 +21,7 @@ func Authenticate(auth *services.AuthService) gin.HandlerFunc {
 			c.Next()
 		} else {
 			stringToken := authHeader[7:]
-			secret := os.Getenv("JWT_SECRET")
-			token, err := services.ParseToken(stringToken, secret)
+			token, err := services.ParseToken(stringToken, jwtSecret)
 			if err != nil {
 				common.RespondWithError(c, http.StatusUnauthorized, err, "Unauthorized")
 				return

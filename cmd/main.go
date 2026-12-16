@@ -16,34 +16,22 @@ import (
 	"github.com/rangodisco/yhar/api/middlewares"
 )
 
-func init() {
-	if os.Getenv("JWT_SECRET") == "" {
-		log.Fatalf("JWT_SECRET environment variable not set")
-	}
-
-	if os.Getenv("BASE_URL") == "" {
-		log.Fatalf("BASE_URL environment variable not set")
-	}
-
-	if os.Getenv("GIN_MODE") == "" {
-		log.Fatalf("GIN_MODE environment variable not set")
-	}
-}
-
 func main() {
+	env := config.Load()
+
 	yDb, err := config.SetupDatabase()
 	if err != nil {
 		log.Fatalf("failed to init database: %v", err)
 	}
 
-	switch os.Getenv("GIN_MODE") {
+	switch env.GinMode {
 	case gin.DebugMode:
 		gin.SetMode(gin.DebugMode)
 	case gin.TestMode:
 		gin.SetMode(gin.TestMode)
 	case gin.ReleaseMode:
 		gin.SetMode(gin.ReleaseMode)
-		if os.Getenv("SENTRY_DSN") != "" {
+		if env.SentryDSN != "" {
 			config.SetupSentry()
 			// Flush buffered events before the program terminates.
 			// Set the timeout to the maximum duration the program can afford to wait.
@@ -54,10 +42,10 @@ func main() {
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
 
-	_, serverServices, handlers, pollers, importers := config.AutoWire(yDb)
+	_, serverServices, handlers, pollers, importers := config.AutoWire(yDb, env)
 
 	// Start pollers (subsonic only for now)
-	if os.Getenv("GIN_MODE") == gin.ReleaseMode && pollers.Subsonic != nil {
+	if env.GinMode == gin.ReleaseMode && env.SubsonicBaseURL != "" && pollers.Subsonic != nil {
 		go pollers.Subsonic.Start(ctx)
 		log.Println("Started Subsonic poller")
 	}
@@ -75,7 +63,7 @@ func main() {
 	config.SetupLogger(ctx)
 
 	// Start router
-	r := config.SetupRouter(serverServices, handlers, middlewares.Authenticate(serverServices.Auth))
+	r := config.SetupRouter(serverServices, handlers, middlewares.Authenticate(serverServices.Auth, env.JWTSecret))
 
 	srv := &http.Server{
 		Addr:    ":8080",

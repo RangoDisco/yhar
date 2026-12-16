@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"os"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
@@ -15,12 +14,14 @@ import (
 )
 
 type AuthService struct {
-	repo     *repositories.UserRepository
-	roleRepo *repositories.RoleRepository
+	repo          *repositories.UserRepository
+	roleRepo      *repositories.RoleRepository
+	jwtSecret     string
+	refreshSecret string
 }
 
-func NewAuthService(u *repositories.UserRepository, r *repositories.RoleRepository) *AuthService {
-	return &AuthService{repo: u, roleRepo: r}
+func NewAuthService(u *repositories.UserRepository, r *repositories.RoleRepository, jwtSecret, refreshSecret string) *AuthService {
+	return &AuthService{repo: u, roleRepo: r, jwtSecret: jwtSecret, refreshSecret: refreshSecret}
 }
 
 func (s *AuthService) EncryptPassword(password string) (string, error) {
@@ -44,7 +45,7 @@ func (s *AuthService) CreateTokens(id int64, username, role string) (string, str
 		"exp":      time.Now().Add(time.Minute * 60).Unix(),
 	})
 
-	tokenString, err := token.SignedString([]byte(os.Getenv("JWT_SECRET")))
+	tokenString, err := token.SignedString([]byte(s.jwtSecret))
 
 	if err != nil {
 		return "", "", fmt.Errorf("unable to create token: %w", err)
@@ -57,7 +58,7 @@ func (s *AuthService) CreateTokens(id int64, username, role string) (string, str
 		"exp":      time.Now().Add(time.Hour * 168).Unix(),
 	})
 
-	refreshTokenString, err := refreshToken.SignedString([]byte(os.Getenv("REFRESH_SECRET")))
+	refreshTokenString, err := refreshToken.SignedString([]byte(s.refreshSecret))
 
 	if err != nil {
 		return "", "", fmt.Errorf("unable to create refresh token: %w", err)
@@ -67,8 +68,7 @@ func (s *AuthService) CreateTokens(id int64, username, role string) (string, str
 }
 
 func (s *AuthService) RefreshToken(t string) (string, error) {
-	secret := os.Getenv("REFRESH_SECRET")
-	token, err := ParseToken(t, secret)
+	token, err := ParseToken(t, s.refreshSecret)
 	if err != nil {
 		return "", fmt.Errorf("unable to parse token: %w", err)
 	}

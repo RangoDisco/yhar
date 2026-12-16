@@ -2,6 +2,7 @@ import { type Actions, fail, redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 import { API_URL } from '$app/env/private';
 import { fetcher } from '#lib/fetcher.js';
+import { secureCookies } from '#lib/cookie.js';
 import type { LoginResponse } from '#lib/types/auth.js';
 
 export const load: PageServerLoad = async ({ cookies }) => {
@@ -36,13 +37,15 @@ export const actions = {
 			cookies.set('access_token', response.access_token, {
 				path: '/',
 				httpOnly: true,
-				sameSite: 'strict'
+				sameSite: 'strict',
+				secure: secureCookies
 			});
 
 			cookies.set('refresh_token', response.refresh_token, {
 				path: '/',
 				httpOnly: true,
-				sameSite: 'strict'
+				sameSite: 'strict',
+				secure: secureCookies
 			});
 
 			redirect(302, '/');

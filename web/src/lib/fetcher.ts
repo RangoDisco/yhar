@@ -2,6 +2,7 @@ import { type Cookies, error, redirect } from '@sveltejs/kit';
 import { jwtDecode } from 'jwt-decode';
 
 import { API_URL } from '$app/env/private';
+import { secureCookies } from '#lib/cookie.js';
 
 export async function fetcher<T>(
 	url: string,
@@ -64,7 +65,8 @@ export async function fetcher<T>(
 	cookies.set('access_token', json.data.access_token, {
 		path: '/',
 		httpOnly: true,
-		sameSite: 'strict'
+		sameSite: 'strict',
+		secure: secureCookies
 	});
 
 	// Finally retry query

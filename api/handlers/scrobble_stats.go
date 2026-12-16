@@ -121,7 +121,11 @@ func (h *ScrobbleStatsHandler) dispatchTop[T any](c *gin.Context, serviceMethod 
 		return
 	}
 
-	pagination := parsePagination(c)
+	pagination, err := parsePagination(c)
+	if err != nil {
+		common.RespondWithError(c, http.StatusBadRequest, err, err.Error())
+		return
+	}
 
 	results, total, err := serviceMethod(c.Request.Context(), params, pagination)
 	if err != nil {
@@ -202,9 +206,16 @@ func (h *ScrobbleStatsHandler) parseStatsParams(c *gin.Context, initTargetConten
 	return &params, nil
 }
 
-func parsePagination(c *gin.Context) *request.Pagination {
+func parsePagination(c *gin.Context) (*request.Pagination, error) {
+	var p request.Pagination
+
+	err := c.ShouldBindQuery(&p)
+	if err != nil {
+		return nil, err
+	}
+
 	return &request.Pagination{
 		Page:  common.ParseInt(c.Query("page"), 1),
 		Limit: common.ParseInt(c.Query("limit"), 10),
-	}
+	}, nil
 }

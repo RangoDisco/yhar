@@ -12,6 +12,5 @@ up-prod:
 start-prod: build-prod up-prod
 
 start-test:
-	docker compose -f compose.test.yaml build --no-cache && \
-    docker compose -f compose.test.yaml up -d && \
-    DSN="user=yhar password=yhar dbname=yhar host=localhost port=54020 sslmode=disable" JWT_SECRET="SECRETJWT" REFRESH_SECRET="SECRETREFRESH"  go test -v ./...
+	docker compose -f compose.test.yaml up -d --wait && \
+    TEST_DSN="user=yhar password=yhar dbname=yhar_test host=localhost port=54021 sslmode=disable" JWT_SECRET="SECRETJWT" REFRESH_SECRET="SECRETREFRESH"  go test -v ./...

@@ -22,7 +22,6 @@ services:
     environment:
       - JWT_SECRET=${JWT_SECRET:-super_secret_but_change_me}
       - REFRESH_SECRET=${REFRESH_SECRET:-super_secret_but_change_me}
-      - BASE_URL=${BASE_URL}
       - DB_NAME=${DB_NAME}
       - DB_PASSWORD=${DB_PASSWORD}
       - DB_USER=${DB_USER}
@@ -45,6 +44,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
+
   web:
     build:
       context: ./web/
@@ -56,6 +56,19 @@ services:
     depends_on:
       api:
         condition: service_healthy
+
+  caddy:
+    image: caddy:2-alpine
+    ports:
+      - "4456:4456"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    networks:
+      - yhar_network
+    depends_on:
+      - api
+      - web
+    restart: unless-stopped
 
 volumes:
   db:

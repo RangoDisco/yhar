@@ -4,14 +4,12 @@ services:
     build:
       context: .
       target: gin-release
-    ports:
-      - "8080:8080"
+
   web:
     image: ghcr.io/rangodisco/yhar-web:latest
     build:
       target: web-prod
     environment:
       - ORIGIN=${ORIGIN:-http://localhost:3000}
-    ports:
-      - "3000:3000"
+      - API_URL=${API_URL:-http://api:8080/api}
     restart: unless-stopped

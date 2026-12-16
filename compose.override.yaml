@@ -14,13 +14,14 @@ services:
       - "seccomp:unconfined"
     cap_add:
       - SYS_PTRACE
+
   web:
     build:
       target: web-dev
     environment:
-      - ORIGIN=${ORIGIN:-http://localhost:5173}
+      - ORIGIN=${ORIGIN:-http://localhost:4456}
     ports:
-      - "5173:5173"
+      - "3000:3000"
     volumes:
       - ./web:/app
       - /app/node_modules

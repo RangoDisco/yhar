@@ -9,7 +9,7 @@ COPY . .
 FROM web-base AS web-dev
 RUN corepack enable
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install
-EXPOSE 5173
+EXPOSE 3000
 ENV NODE_ENV=development
 CMD ["pnpm", "run", "dev", "--host"]
 

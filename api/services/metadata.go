@@ -112,7 +112,7 @@ func (s *MetadataService) buildManualProviderInfos(infos *providers.ScrobbleData
 			Artists: artists,
 			Album: providers.AlbumMetadata{
 				Title:     infos.Album,
-				MBID:      infos.MBID,
+				MBID:      nil,
 				Artists:   artists,
 				AlbumType: string(models.ALBUM),
 			},

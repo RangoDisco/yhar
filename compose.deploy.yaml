@@ -1,0 +1,80 @@
+services:
+  database:
+    image: postgres:latest
+    ports: [ "54020:5432" ]
+    expose:
+      - 5432
+    environment:
+      - POSTGRES_DB=${DB_NAME}
+      - POSTGRES_USER=${DB_USER}
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+    volumes:
+      - db:/var/lib/postgresql
+    networks:
+      - yhar_network
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    image: ghcr.io/rangodisco/yhar-api:latest
+    environment:
+      - JWT_SECRET=${JWT_SECRET}
+      - REFRESH_SECRET=${REFRESH_SECRET}
+      - DB_NAME=${DB_NAME}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - DB_USER=${DB_USER}
+      - DB_HOST=database
+      - DB_PORT=5432
+      - SUBSONIC_BASE_URL=${SUBSONIC_BASE_URL:-}
+      - SUBSONIC_USER=${SUBSONIC_USER:-}
+      - SUBSONIC_PASSWORD=${SUBSONIC_PASSWORD:-}
+      - SENTRY_DSN=${SENTRY_DSN:-}
+    volumes:
+      - ./images:/images
+    networks:
+      - yhar_network
+    depends_on:
+      database:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD-SHELL", "wget -qO- http://localhost:8080/api/health || exit 1" ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  web:
+    image: ghcr.io/rangodisco/yhar-web:latest
+    environment:
+      - ORIGIN=${ORIGIN}
+      - API_URL=${API_URL:-http://api:8080/api}
+    networks:
+      - yhar_network
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2-alpine
+    ports:
+      - "4456:4456"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    networks:
+      - yhar_network
+    depends_on:
+      - api
+      - web
+    restart: unless-stopped
+
+volumes:
+  db:
+
+networks:
+  yhar_network:
+    driver: bridge

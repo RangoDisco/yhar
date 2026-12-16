@@ -16,7 +16,7 @@
 <div class="flex flex-col gap-8">
     <section class="flex w-full items-start gap-8">
         <UploadableImage
-                pictureUrl={`${data.artist.pictureDomain}/images/${data.artist.picturePath}`}
+                pictureUrl={`/images/${data.artist.picturePath}`}
                 alt="{data.artist.name}'s picture"
                 contentType="artists"
                 contentID={parseInt(data.artist.id)}
@@ -55,7 +55,7 @@
                     <div class={i >= 6 ? 'hidden lg:block' : ''}>
                         <ContentCard
                                 title={album.title ?? album.name}
-                                pictureUrl={`${album.pictureDomain}/images/${album.picturePath}`}
+                                pictureUrl={`/images/${album.picturePath}`}
                                 contentType="albums"
                                 contentID={album.id}
                         />
@@ -71,7 +71,7 @@
                         <ContentListItem
                                 index={i + 1}
                                 title={track.title}
-                                pictureUrl={`${track.pictureDomain}/images/${track.picturePath}`}
+                                pictureUrl={`/images/${track.picturePath}`}
                                 scrobbleCount={track.scrobble_count}
                                 parentType="albums"
                                 parents={[track.album]}

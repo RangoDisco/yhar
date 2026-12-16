@@ -16,7 +16,7 @@
     const handleDelete = async (id: string) => {
         const initialState = scrobbles;
         scrobbles = scrobbles.filter((scrobble) => scrobble.id !== id);
-        const res = await fetch(`/api/scrobbles/${id}`, {
+        const res = await fetch(`/_api/scrobbles/${id}`, {
             method: "DELETE"
         });
         if (!res.ok) {

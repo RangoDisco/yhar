@@ -59,7 +59,7 @@
         formData.append("contentID", String(contentID));
         formData.append("contentType", contentType);
 
-        const res = await fetch("/api/admin/images/upload", {
+        const res = await fetch("/_api/admin/images/upload", {
             method: "POST",
             body: formData
         });

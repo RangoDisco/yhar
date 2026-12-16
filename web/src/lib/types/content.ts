@@ -6,7 +6,6 @@ export type Artist = {
 	music_brainz_id: string | null;
 	scrobble_count: number | null;
 	picturePath: string | null;
-	pictureDomain: string | null;
 };
 
 export type Album = {
@@ -16,7 +15,6 @@ export type Album = {
 	scrobble_count: number | null;
 	artists: Artist[] | null;
 	picturePath: string | null;
-	pictureDomain: string | null;
 };
 
 export type Scrobble = {
@@ -32,7 +30,6 @@ export type Track = {
 	album: Album;
 	scrobble_count: number;
 	picturePath: string | null;
-	pictureDomain: string | null;
 };
 
 export type TimelineResult = {
@@ -58,5 +55,4 @@ export type SearchResult = {
 	contentID: string;
 	title: string;
 	path: string;
-	domain: string;
 };

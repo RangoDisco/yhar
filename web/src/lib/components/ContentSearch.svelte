@@ -41,7 +41,7 @@
         isLoadingMore = true;
         contentType = "";
 
-        let url = `/api/contents/search?value=${query}&page=${page}`;
+        let url = `/_api/contents/search?value=${query}&page=${page}`;
         if (type) {
             url += `&type=${type}`;
         }
@@ -165,7 +165,7 @@
                         >
                             <ContentPicture
                                     class="h-8 min-w-8"
-                                    url={`${result.domain}/images/${result.path}`}
+                                    url={`/images/${result.path}`}
                                     contentType={result.contentType}
                                     alt={result.title}
                             />

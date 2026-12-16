@@ -15,7 +15,7 @@
 <main class="flex flex-col gap-8">
 	<section class="flex items-center gap-4">
 		<UploadableImage
-			pictureUrl={`${data.track.pictureDomain}/images/${data.track.picturePath}`}
+			pictureUrl={`/images/${data.track.picturePath}`}
 			alt="{data.track.title}'s picture"
 			contentType="albums"
 			contentID={parseInt(data.track.id)}

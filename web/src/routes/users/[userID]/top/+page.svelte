@@ -52,7 +52,7 @@
                                     <div class={i >= 6 ? 'hidden lg:block' : ''}>
                                         <ContentCard
                                                 title={artist.name}
-                                                pictureUrl={`${artist.pictureDomain}/images/${artist.picturePath}`}
+                                                pictureUrl={`/images/${artist.picturePath}`}
                                                 contentType="artists"
                                                 contentID={artist.id}
                                         />
@@ -68,7 +68,7 @@
                                     <div class={i >= 6 ? 'hidden lg:block' : ''}>
                                         <ContentCard
                                                 title={album.title}
-                                                pictureUrl={`${album.pictureDomain}/images/${album.picturePath}`}
+                                                pictureUrl={`/images/${album.picturePath}`}
                                                 contentType="albums"
                                                 contentID={album.id}
                                         />
@@ -84,7 +84,7 @@
                                     <ContentListItem
                                             index={i + 1}
                                             title={track.title}
-                                            pictureUrl={`${track.pictureDomain}/images/${track.picturePath}`}
+                                            pictureUrl={`/images/${track.picturePath}`}
                                             scrobbleCount={track.scrobble_count}
                                             parentType="artists"
                                             parents={track.artists}

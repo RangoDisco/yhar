@@ -15,7 +15,7 @@
 <div class="flex flex-col gap-8">
     <section class="flex items-center gap-4">
         <UploadableImage
-                pictureUrl={`${data.album.pictureDomain}/images/${data.album.picturePath}`}
+                pictureUrl={`/images/${data.album.picturePath}`}
                 alt="{data.album.title}'s picture"
                 contentType="albums"
                 contentID={parseInt(data.album.id)}
@@ -67,7 +67,7 @@
                     <ContentListItem
                             index={i + 1}
                             title={track.title}
-                            pictureUrl={`${track.pictureDomain}/images/${track.picturePath}`}
+                            pictureUrl={`/images/${track.picturePath}`}
                             scrobbleCount={track.scrobble_count}
                             parentType="artists"
                             parents={track.artists}

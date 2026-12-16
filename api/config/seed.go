@@ -20,6 +20,11 @@ func SeedData(db *gorm.DB) error {
 		return err
 	}
 
+	err = seedCalendar(db)
+	if err != nil {
+		return err
+	}
+
 	return nil
 }
 
@@ -87,4 +92,46 @@ func seedParameters(db *gorm.DB) error {
 		}
 	}
 	return nil
+}
+
+func seedCalendar(db *gorm.DB) error {
+
+	// Prevent re-inserting the whole table
+	var count int64
+	err := db.Table("date_calendar").Count(&count).Error
+	if err != nil {
+		return err
+	}
+
+	if count > 0 {
+		return nil
+	}
+
+	return db.Exec(`
+	INSERT INTO date_calendar (
+		date_id, date, epoch, day_of_week, day_of_month, day_of_quarter,
+		day_of_year, week_of_month, week_of_year, month, quarter, year,
+		yyyymm, is_weekend
+	)
+	SELECT TO_CHAR(datum,'yyyymmdd')::INT AS date_id,
+	       datum AS date,
+	       EXTRACT(epoch FROM datum) AS epoch,
+	       EXTRACT(isodow FROM datum) AS day_of_week,
+	       EXTRACT(DAY FROM datum) AS day_of_month,
+	       datum - DATE_TRUNC('quarter',datum)::DATE +1 AS day_of_quarter,
+	       EXTRACT(doy FROM datum) AS day_of_year,
+	       TO_CHAR(datum,'W')::INT AS week_of_month,
+	       EXTRACT(week FROM datum) AS week_of_year,
+	       EXTRACT(MONTH FROM datum) AS month_,
+	       EXTRACT(quarter FROM datum) AS quarter_,
+	       EXTRACT(isoyear FROM datum) AS year_,
+	       TO_CHAR(datum,'yyyymm') AS yyyymm,
+	       CASE WHEN EXTRACT(isodow FROM datum) IN (6,7) THEN 1 ELSE 0 END AS is_weekend
+	FROM (SELECT datum::date FROM GENERATE_SERIES (
+	    DATE '2000-01-01',
+	    DATE '2050-12-31',
+	    INTERVAL '1 day'
+	) AS datum) dates_series
+	ON CONFLICT (date_id) DO NOTHING;
+	`).Error
 }

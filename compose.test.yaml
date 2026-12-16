@@ -1,8 +1,15 @@
+name: yhar-test
+
 services:
-  database:
+  test_database:
     image: 'postgres:latest'
-    ports: [ "54020:5432" ]
+    ports: [ "54021:5432" ]
     environment:
-      - POSTGRES_DB=yhar
+      - POSTGRES_DB=yhar_test
       - POSTGRES_USER=yhar
       - POSTGRES_PASSWORD=yhar
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U yhar -d yhar_test" ]
+      interval: 2s
+      timeout: 2s
+      retries: 15

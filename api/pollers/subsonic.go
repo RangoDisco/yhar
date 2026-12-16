@@ -11,7 +11,6 @@ import (
 	"log/slog"
 	"math/rand"
 	"net/http"
-	"os"
 	"time"
 
 	"github.com/rangodisco/yhar/api/dto/response"
@@ -32,10 +31,7 @@ type SubsonicPoller struct {
 // Used for salt generation
 var letters = []rune("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")
 
-func NewSubsonicPoller(sessionService *services.SessionService, sessionRepo *repositories.SessionRepository) PlayerPoller {
-	baseUrl := os.Getenv("SUBSONIC_BASE_URL")
-	username := os.Getenv("SUBSONIC_USER")
-	password := os.Getenv("SUBSONIC_PASSWORD")
+func NewSubsonicPoller(sessionService *services.SessionService, sessionRepo *repositories.SessionRepository, baseUrl, username, password string) PlayerPoller {
 	return &SubsonicPoller{
 		name:           "subsonic",
 		baseUrl:        baseUrl,
@@ -174,6 +170,7 @@ func (p *SubsonicPoller) parseToUnifiedScrobble(entry response.Entry) (*services
 		Album:         entry.Album,
 		Artist:        entry.Artist,
 		Duration:      entry.Duration,
+		Origin:        models.ScrobbleOriginSubsonic,
 	}, nil
 
 }

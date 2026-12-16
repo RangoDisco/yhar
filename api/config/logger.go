@@ -12,17 +12,14 @@ import (
 )
 
 func SetupSentry() {
-	sentryDSN := os.Getenv("SENTRY_DSN")
-	if sentryDSN != "" {
-		// To initialize Sentry's handler, you need to initialize Sentry itself beforehand
-		if err := sentry.Init(sentry.ClientOptions{
-			Dsn: sentryDSN,
-			DataCollection: &sentry.DataCollection{
-				UserInfo: sentry.Set(true),
-			},
-		}); err != nil {
-			fmt.Printf("Sentry initialization failed: %v\n", err)
-		}
+	// To initialize Sentry's handler, you need to initialize Sentry itself beforehand
+	if err := sentry.Init(sentry.ClientOptions{
+		Dsn: env.SentryDSN,
+		DataCollection: &sentry.DataCollection{
+			UserInfo: sentry.Set(true),
+		},
+	}); err != nil {
+		fmt.Printf("Sentry initialization failed: %v\n", err)
 	}
 }
 
@@ -34,7 +31,7 @@ func SetupLogger(ctx context.Context) {
 		logger = slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{
 			Level: slog.LevelDebug}))
 	default:
-		if os.Getenv("SENTRY_DSN") != "" {
+		if env.SentryDSN != "" {
 			handler := sentryslog.Option{
 				LogLevel:  []slog.Level{slog.LevelInfo, slog.LevelWarn, slog.LevelWarn, slog.LevelError, sentryslog.LevelFatal},
 				AddSource: true,

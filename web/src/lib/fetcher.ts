@@ -3,7 +3,7 @@ import { jwtDecode } from 'jwt-decode';
 
 import { API_URL } from '$app/env/private';
 
-export async function fetcher<T> (
+export async function fetcher<T>(
 	url: string,
 	method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
 	cookies: Cookies,
@@ -80,4 +80,4 @@ export async function fetcher<T> (
 
 	const retryJson = await retryResponse.json();
 	return retryJson.data;
-};
+}

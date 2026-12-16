@@ -6,36 +6,38 @@ import (
 	"time"
 )
 
-type scrobbleOrigin string
+type ScrobbleOrigin string
 
 const (
-	SUBSONIC scrobbleOrigin = "SUBSONIC"
+	ScrobbleOriginSubsonic ScrobbleOrigin = "SUBSONIC"
+	ScrobbleOriginYoutube  ScrobbleOrigin = "YOUTUBE"
+	ScrobbleOriginUnknown  ScrobbleOrigin = "UNKNOWN"
 )
 
-func (so *scrobbleOrigin) Scan(value interface{}) error {
+func (so *ScrobbleOrigin) Scan(value interface{}) error {
 	if value == nil {
 		*so = ""
 		return nil
 	}
 	switch v := value.(type) {
 	case []byte:
-		*so = scrobbleOrigin(v)
+		*so = ScrobbleOrigin(v)
 	case string:
-		*so = scrobbleOrigin(v)
+		*so = ScrobbleOrigin(v)
 	default:
-		return fmt.Errorf("cannot scan type %T into scrobbleOrigin", value)
+		return fmt.Errorf("cannot scan type %T into ScrobbleOrigin", value)
 	}
 	return nil
 }
 
-func (so scrobbleOrigin) Value() (driver.Value, error) {
+func (so ScrobbleOrigin) Value() (driver.Value, error) {
 	return string(so), nil
 }
 
 type Scrobble struct {
 	Timestamps
 	ID          int64          `json:"id" gorm:"primary_key;autoIncrement"`
-	Origin      scrobbleOrigin `json:"origin" gorm:"type:varchar(20);not null"`
+	Origin      ScrobbleOrigin `json:"origin" gorm:"type:varchar(20);not null"`
 	TrackID     int64          `gorm:"index"`
 	Track       Track          `json:"track" gorm:"foreignKey:TrackID;references:ID;"`
 	UserID      int64          `gorm:"index"`

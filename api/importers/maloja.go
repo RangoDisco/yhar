@@ -9,6 +9,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/rangodisco/yhar/api/models"
 	"github.com/rangodisco/yhar/api/services"
 	"golang.org/x/sync/semaphore"
 )
@@ -127,5 +128,6 @@ func (i *MalojaImporter) parseToUnifiedScrobble(ctx context.Context, scrobble ma
 		ListenedAt: time.Unix(scrobble.Time, 0),
 		Artist:     scrobble.Track.Artists[0],
 		Album:      scrobble.Track.Album.Title,
+		Origin:     models.ScrobbleOriginSubsonic,
 	}, nil
 }

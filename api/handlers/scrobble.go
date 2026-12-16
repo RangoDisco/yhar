@@ -41,7 +41,7 @@ func (h *ScrobbleHandler) Create(c *gin.Context) {
 
 	err := c.ShouldBindBodyWithJSON(&entry)
 	if err != nil {
-		common.RespondWithError(c, 400, err, "Invalid request body")
+		common.RespondWithError(c, 400, err, err.Error())
 		return
 	}
 

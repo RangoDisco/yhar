@@ -28,6 +28,18 @@ func SetupSchema(db *gorm.DB) error {
 		return err
 	}
 
+	// Migration: images.domain was removed. Images are now served same-origin at /images/*,
+	// so the stored domain is no longer needed. The content_search view referenced it,
+	// so drop the view first, then the column; addViews recreates it without the domain.
+	if db.Migrator().HasColumn(&models.Image{}, "domain") {
+		if err := db.Exec("DROP VIEW IF EXISTS content_search").Error; err != nil {
+			return err
+		}
+		if err := db.Migrator().DropColumn(&models.Image{}, "domain"); err != nil {
+			return err
+		}
+	}
+
 	err = addViews(db)
 	if err != nil {
 		return err
@@ -92,17 +104,17 @@ func addTriggers(db *gorm.DB) error {
 
 func addViews(db *gorm.DB) error {
 	searchQuery := db.Raw(`
-					SELECT 'artists' as content_type, a.id as content_id, search_vector as value, a.name as title, i.path, i.domain
+					SELECT 'artists' as content_type, a.id as content_id, search_vector as value, a.name as title, i.path
 					FROM artists a
 							 LEFT JOIN images i ON i.id = a.picture_id
 					WHERE a.deleted_at IS null
 					UNION
-					SELECT 'albums' AS content_type, al.id as content_id, search_vector as value, al.title, i.path, i.domain
+					SELECT 'albums' AS content_type, al.id as content_id, search_vector as value, al.title, i.path
 					FROM albums al
 							 LEFT JOIN images i ON i.id = al.picture_id
 					WHERE al.deleted_at IS null
 					UNION
-					SELECT 'tracks' AS content_type, tr.id as content_id, tr.search_vector as value, tr.title, i.path, i.domain
+					SELECT 'tracks' AS content_type, tr.id as content_id, tr.search_vector as value, tr.title, i.path
 					FROM tracks tr
 							 LEFT JOIN albums al ON al.id = tr.album_id
 							 LEFT JOIN images i ON i.id = al.picture_id

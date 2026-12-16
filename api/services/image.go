@@ -40,12 +40,11 @@ var DefaultConfig = FileConfig{
 }
 
 type ImageService struct {
-	repo    *repositories.ImageRepository
-	baseUrl string
+	repo *repositories.ImageRepository
 }
 
-func NewImageService(repo *repositories.ImageRepository, baseUrl string) *ImageService {
-	return &ImageService{repo: repo, baseUrl: baseUrl}
+func NewImageService(repo *repositories.ImageRepository) *ImageService {
+	return &ImageService{repo: repo}
 }
 
 // GetOrCreate looks for the url in database, if it doesn't exist, creates, persists and returns the image
@@ -64,9 +63,8 @@ func (s *ImageService) GetOrCreate(ctx context.Context, url string) (*models.Ima
 
 func (s *ImageService) Persist(ctx context.Context, filename string) (*models.Image, error) {
 	model := &models.Image{
-		Path:   filename,
-		Type:   "distant",
-		Domain: s.baseUrl,
+		Path: filename,
+		Type: "distant",
 	}
 
 	err := s.repo.Persist(ctx, model)

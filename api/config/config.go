@@ -8,7 +8,6 @@ import (
 type Env struct {
 	JWTSecret        string
 	RefreshSecret    string
-	BaseURL          string
 	GinMode          string
 	SentryDSN        string
 	DBHost           string
@@ -27,7 +26,6 @@ func Load() *Env {
 	env = &Env{
 		JWTSecret:        os.Getenv("JWT_SECRET"),
 		RefreshSecret:    os.Getenv("REFRESH_SECRET"),
-		BaseURL:          os.Getenv("BASE_URL"),
 		GinMode:          os.Getenv("GIN_MODE"),
 		SentryDSN:        os.Getenv("SENTRY_DSN"),
 		DBHost:           os.Getenv("DB_HOST"),
@@ -43,7 +41,6 @@ func Load() *Env {
 	required := []struct{ name, value string }{
 		{"JWT_SECRET", env.JWTSecret},
 		{"REFRESH_SECRET", env.RefreshSecret},
-		{"BASE_URL", env.BaseURL},
 		{"GIN_MODE", env.GinMode},
 		{"DB_HOST", env.DBHost},
 		{"DB_PORT", env.DBPort},

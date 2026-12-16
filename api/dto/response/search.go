@@ -7,5 +7,4 @@ type SearchResult struct {
 	ContentID   string              `json:"contentID" gorm:"column:content_id"`
 	Title       string              `json:"title" gorm:"column:title"`
 	Path        string              `json:"path" gorm:"column:path"`
-	Domain      string              `json:"domain" gorm:"column:domain"`
 }

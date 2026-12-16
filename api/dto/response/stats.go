@@ -10,7 +10,6 @@ type TopArtistResult struct {
 	MusicBrainzID *string `json:"music_brainz_id,omitempty"`
 	ScrobbleCount *int    `json:"scrobble_count,omitempty"` // could sometimes be nil/0 when used in some queries
 	PicturePath   string  `json:"picturePath" gorm:"column:picturePath"`
-	PictureDomain string  `json:"pictureDomain" gorm:"column:pictureDomain"`
 }
 
 type TopAlbumResult struct {
@@ -20,7 +19,6 @@ type TopAlbumResult struct {
 	MusicBrainzID *string           `json:"music_brainz_id,omitempty"`
 	ScrobbleCount *int              `json:"scrobble_count,omitempty"` // could sometimes be nil/0 when used in some queries
 	PicturePath   string            `json:"picturePath" gorm:"column:picturePath"`
-	PictureDomain string            `json:"pictureDomain" gorm:"column:pictureDomain"`
 }
 
 type TrackResult struct {
@@ -30,7 +28,6 @@ type TrackResult struct {
 	Album         TopAlbumResult    `json:"album" gorm:"serializer:json"`
 	ScrobbleCount *int              `json:"scrobble_count,omitempty"` // could be nil in the history query
 	PicturePath   string            `json:"picturePath" gorm:"column:picturePath"`
-	PictureDomain string            `json:"pictureDomain" gorm:"column:pictureDomain"`
 }
 
 type HistoryResult struct {

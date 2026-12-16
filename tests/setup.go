@@ -45,7 +45,6 @@ func SetupRouter(t *testing.T, db *gorm.DB, caller *models.User) *gin.Engine {
 	_, s, h, _, _ := config.AutoWire(db, &config.Env{
 		JWTSecret:     os.Getenv("JWT_SECRET"),
 		RefreshSecret: os.Getenv("REFRESH_SECRET"),
-		BaseURL:       os.Getenv("BASE_URL"),
 	})
 
 	if caller != nil {

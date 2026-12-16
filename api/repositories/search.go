@@ -25,7 +25,7 @@ func (r *SearchRepository) Search(ctx context.Context, params request.SearchQuer
 
 	query := r.Db.WithContext(ctx).
 		Table("content_search").
-		Select("content_type, content_id, title, path, domain, ts_rank(value, websearch_to_tsquery('english', ?)) AS rank", params.Value).
+		Select("content_type, content_id, title, path, ts_rank(value, websearch_to_tsquery('english', ?)) AS rank", params.Value).
 		Where("value @@ websearch_to_tsquery('english', ?)", params.Value)
 
 	if params.ContentType != "" {

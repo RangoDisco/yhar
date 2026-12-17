@@ -63,8 +63,9 @@ func (s *AlbumService) GetOrCreateAlbum(ctx context.Context, info providers.Albu
 	if err != nil {
 		// could happen if another routine inserted the same album first
 		if errors.Is(err, gorm.ErrDuplicatedKey) {
-			return s.repo.FindOneBy(ctx, filters)
+			return s.repo.FindOneBy(ctx, []repositories.QueryFilter{{Key: "music_brainz_id", Value: info.MBID}}, "Artists.Picture", "Picture")
 		}
+
 		return nil, err
 	}
 

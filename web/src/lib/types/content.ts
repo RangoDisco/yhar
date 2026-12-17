@@ -26,6 +26,7 @@ export type Scrobble = {
 export type Track = {
 	id: string;
 	title: string;
+	music_brainz_id: string | null;
 	artists: Artist[] | null;
 	album: Album;
 	scrobble_count: number;

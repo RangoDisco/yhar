@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/rangodisco/yhar/api/common"
 	"github.com/rangodisco/yhar/api/consts"
 	"golang.org/x/time/rate"
 )
@@ -143,14 +144,14 @@ func (p *MusicBrainzProvider) getTrackByMBID(ctx context.Context, mbid *string) 
 
 func (p *MusicBrainzProvider) searchTrack(ctx context.Context, title, artist, album string) (*recording, error) {
 	endpoint := fmt.Sprintf("%s/recording", p.baseURL)
-	query := fmt.Sprintf("recording:%s", title)
+	query := fmt.Sprintf(`recording:"%s"`, common.EscapeLucene(title))
 
 	if artist != "" {
-		query = query + fmt.Sprintf(" AND artistname:%s", artist)
+		query = query + fmt.Sprintf(` AND artistname:"%s"`, common.EscapeLucene(artist))
 	}
 
 	if album != "" {
-		query = query + fmt.Sprintf(" AND release:%s", album)
+		query = query + fmt.Sprintf(` AND release:"%s"`, common.EscapeLucene(album))
 	}
 
 	// Artist-credits and releases are already inc for some reason
@@ -253,7 +254,8 @@ func (p *MusicBrainzProvider) findBestRelease(ctx context.Context, releases []re
 			break
 		}
 
-		if r.Date != "" && r.Status == "Official" && r.ReleaseGroup.PrimaryType == "Album" && r.Date < bestRelease.Date {
+		if r.Date != "" && r.Status == "Official" && r.ReleaseGroup.PrimaryType == "Album" &&
+			(bestRelease.Date == "" || r.Date < bestRelease.Date) {
 			bestRelease = r
 		}
 	}

@@ -54,7 +54,7 @@
                 {#each data.albums.results as album, i (album.id)}
                     <div class={i >= 6 ? 'hidden lg:block' : ''}>
                         <ContentCard
-                                title={album.title ?? album.name}
+                                title={album.title}
                                 pictureUrl={`/images/${album.picturePath}`}
                                 contentType="albums"
                                 contentID={album.id}

@@ -2,9 +2,10 @@ import { error } from '@sveltejs/kit';
 import type { Handle } from '@sveltejs/kit/hooks';
 import { jwtDecode } from 'jwt-decode';
 import type { User } from '@lucide/svelte';
+import type { TokenUser } from '#lib/types/auth.ts';
 
 export const handle = (async ({ event, resolve }) => {
-	let user = null;
+	let user: TokenUser | null = null;
 	const token = event.cookies?.get('access_token');
 
 	if (token !== undefined) {
@@ -12,12 +13,8 @@ export const handle = (async ({ event, resolve }) => {
 		if (!user || !user.exp) {
 			throw error(401, 'Invalid user');
 		}
-		event.locals.user = user as {
-			id: string;
-			username: string;
-			role: 'USER' | 'ADMIN';
-			expiresAt: number;
-		};
+
+		event.locals.user = user;
 	}
 
 	if (event?.route?.id?.includes('/(protected)/') && !user) {

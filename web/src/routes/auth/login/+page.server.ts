@@ -42,8 +42,12 @@ export const actions = {
 				cookies,
 				JSON.stringify({ username, password })
 			);
-		} catch (error) {
-			return fail(401, { field: null, username: username?.toString() ?? '', error: 'Invalid username or password' });
+		} catch {
+			return fail(401, {
+				field: null,
+				username: username?.toString() ?? '',
+				error: 'Invalid username or password'
+			});
 		}
 
 		cookies.set('access_token', response.access_token, {

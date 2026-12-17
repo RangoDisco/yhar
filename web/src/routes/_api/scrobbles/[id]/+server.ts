@@ -5,7 +5,7 @@ import type { RequestHandler } from './$types';
 export const DELETE: RequestHandler = async ({ params, cookies }) => {
 	const { id } = params;
 
-	const res = await fetcher(`${API_URL}/scrobbles/${id}`, 'DELETE', cookies);
+	await fetcher(`${API_URL}/scrobbles/${id}`, 'DELETE', cookies);
 
 	return Response.json({ success: true });
 };

@@ -68,7 +68,7 @@ export const actions = {
 				cookies,
 				JSON.stringify({ username, password, externalID: extID, role, isPublic })
 			);
-		} catch (error) {
+		} catch {
 			return fail(500, {
 				field: null,
 				username: username?.toString() ?? '',

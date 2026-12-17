@@ -3,13 +3,18 @@
 	import * as Chart from '#lib/components/ui/chart/index.js';
 	import { Chart as LayerChart, Calendar, Layer, Rect, Tooltip } from 'layerchart';
 	import { scaleThreshold } from 'd3-scale';
-	import type {TimelineResult} from "#lib/types/content.ts";
+	import type { TimelineResult } from '#lib/types/content.ts';
 
 	const lastDayOfYear = dayjs().toDate();
 	const firstDayOfYear = dayjs(lastDayOfYear).subtract(1, 'year').toDate();
 	const { data } = $props();
 
-	const heatmapData = $derived(data.map((item: TimelineResult) => ({ value: item.listenedCount > 0 ? item.listenedCount : null, date: dayjs(item.periodInterval.slice(0, 10)).toDate() })));
+	const heatmapData = $derived(
+		data.map((item: TimelineResult) => ({
+			value: item.listenedCount > 0 ? item.listenedCount : null,
+			date: dayjs(item.periodInterval.slice(0, 10)).toDate()
+		}))
+	);
 
 	const chartConfig = {
 		background: {
@@ -24,7 +29,12 @@
 		x="date"
 		c="value"
 		cScale={scaleThreshold()}
-		cRange={['var(--color-chart-1-100)', 'var(--color-chart-1-300)', 'var(--color-chart-1-500)', 'var(--color-chart-1)']}
+		cRange={[
+			'var(--color-chart-1-100)',
+			'var(--color-chart-1-300)',
+			'var(--color-chart-1-500)',
+			'var(--color-chart-1)'
+		]}
 		cDomain={[25, 50, 75]}
 		padding={{ top: 20, bottom: 0 }}
 	>
@@ -32,7 +42,7 @@
 			<Layer type="html">
 				<Calendar start={firstDayOfYear} end={lastDayOfYear}>
 					{#snippet children({ cells, cellSize })}
-						{#each cells as cell}
+						{#each cells as cell, i (i)}
 							{@const padding = 1}
 							<Rect
 								x={cell.x + padding}
@@ -42,7 +52,7 @@
 								rx={4}
 								fill={cell.color ?? 'var(--card)'}
 								onpointermove={(e) => context.tooltip?.show(e, cell.data)}
-								onpointerleave={(e) => context.tooltip?.hide()}
+								onpointerleave={() => context.tooltip?.hide()}
 							/>
 						{/each}
 					{/snippet}

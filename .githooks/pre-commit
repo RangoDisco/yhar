@@ -1,0 +1,7 @@
+#!/bin/sh
+set -e
+
+if git diff --cached --name-only | grep -q '^web/'; then
+	cd web
+	pnpm run lint
+fi

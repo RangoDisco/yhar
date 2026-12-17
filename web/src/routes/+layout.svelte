@@ -7,7 +7,7 @@
 	let { children } = $props();
 </script>
 
-<main class="min-h-screen flex flex-col md:flex-row">
+<main class="flex min-h-screen flex-col md:flex-row">
 	<ModeWatcher />
 	<Toaster />
 	<TooltipProvider>

@@ -1,7 +1,6 @@
 import { error } from '@sveltejs/kit';
 import type { Handle } from '@sveltejs/kit/hooks';
 import { jwtDecode } from 'jwt-decode';
-import type { User } from '@lucide/svelte';
 import type { TokenUser } from '#lib/types/auth.ts';
 
 export const handle = (async ({ event, resolve }) => {

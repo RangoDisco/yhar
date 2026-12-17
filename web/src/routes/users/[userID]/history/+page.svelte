@@ -1,5 +1,4 @@
 <script lang="ts">
-	import * as Pagination from '#lib/components/ui/pagination/index.js';
 	import Paginator from '#lib/components/Paginator.svelte';
 	import HistoryList from '#lib/components/top/tracks/HistoryList.svelte';
 	import SvelteHead from '#lib/components/SvelteHead.svelte';

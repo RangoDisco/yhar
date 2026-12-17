@@ -1,20 +1,18 @@
 <script lang="ts">
-    import * as Card from "#lib/components/ui/card/index.ts";
+	import * as Card from '#lib/components/ui/card/index.ts';
 
-    type Props = {
-        title: string;
-        description: string;
-    }
+	type Props = {
+		title: string;
+		description: string;
+	};
 
-    const {title, description}: Props = $props();
-
+	const { title, description }: Props = $props();
 </script>
 
 <Card.Root>
-    <Card.Content>
-        <!--Dump swap bc it matches the style better IMO-->
-        <Card.Description class="h-10">{title}</Card.Description>
-        <Card.Title class="text-xl">{description}</Card.Title>
-    </Card.Content>
+	<Card.Content>
+		<!--Dump swap bc it matches the style better IMO-->
+		<Card.Description class="h-10">{title}</Card.Description>
+		<Card.Title class="text-xl">{description}</Card.Title>
+	</Card.Content>
 </Card.Root>
-

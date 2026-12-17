@@ -1,6 +1,6 @@
 <script lang="ts">
 	import * as Pagination from '#lib/components/ui/pagination/index.js';
-	import { handlePageChange, PER_PAGE } from '#lib/pagination.js';
+	import { handlePageChange } from '#lib/pagination.js';
 
 	type Props = {
 		totalCount: number;

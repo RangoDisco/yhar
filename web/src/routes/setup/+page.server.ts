@@ -4,7 +4,7 @@ import { API_URL } from '$app/env/private';
 import { type Actions, fail, redirect } from '@sveltejs/kit';
 import type { SetupResponse } from '#lib/types/parameter.ts';
 
-export const load: PageServerLoad = async ({ cookies }: PageServerLoad) => {
+export const load: PageServerLoad = async ({ cookies }) => {
 	const isAlreadySetupRes = await fetcher<SetupResponse>(
 		`${API_URL}/parameters/setup`,
 		'GET',

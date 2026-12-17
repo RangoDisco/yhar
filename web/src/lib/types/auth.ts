@@ -8,3 +8,11 @@ export type GetMeResponse = {
 		id: string;
 	};
 };
+
+export type TokenUser = {
+	id: string;
+	username: string;
+	role: 'USER' | 'ADMIN';
+	expiresAt: number;
+	exp: number;
+};

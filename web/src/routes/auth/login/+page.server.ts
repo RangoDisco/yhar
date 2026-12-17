@@ -20,37 +20,46 @@ export const actions = {
 		const password = data.get('password');
 
 		if (!username || username.toString().length < 2) {
-			return fail(400, { field: 'username', error: 'Username must be at least 2 characters long' });
+			return fail(400, {
+				field: 'username',
+				username: username?.toString() ?? '',
+				error: 'Username must be at least 2 characters long'
+			});
 		}
 
 		if (!password || password.toString().length < 6) {
-			return fail(400, { field: 'password', error: 'Password is required' });
+			return fail(400, {
+				field: 'password',
+				username: username?.toString() ?? '',
+				error: 'Password is required'
+			});
 		}
+		let response: LoginResponse;
 		try {
-			const response = await fetcher<LoginResponse>(
+			response = await fetcher<LoginResponse>(
 				`${API_URL}/auth/login`,
 				'POST',
 				cookies,
 				JSON.stringify({ username, password })
 			);
-
-			cookies.set('access_token', response.access_token, {
-				path: '/',
-				httpOnly: true,
-				sameSite: 'strict',
-				secure: secureCookies
-			});
-
-			cookies.set('refresh_token', response.refresh_token, {
-				path: '/',
-				httpOnly: true,
-				sameSite: 'strict',
-				secure: secureCookies
-			});
-
-			redirect(302, '/');
 		} catch (error) {
-			return fail(401, { field: null, error: 'Invalid username or password' });
+			return fail(401, { field: null, username: username?.toString() ?? '', error: 'Invalid username or password' });
 		}
+
+		cookies.set('access_token', response.access_token, {
+			path: '/',
+			httpOnly: true,
+			sameSite: 'strict',
+			secure: secureCookies
+		});
+
+		cookies.set('refresh_token', response.refresh_token, {
+			path: '/',
+			httpOnly: true,
+			sameSite: 'strict',
+			secure: secureCookies
+		});
+
+		redirect(302, '/');
 	}
 } satisfies Actions;

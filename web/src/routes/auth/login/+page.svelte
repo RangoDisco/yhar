@@ -37,7 +37,6 @@
                             id="password"
                             type="password"
                             required
-                            value={form?.password ?? ''}
                     />
                     {#if form?.field === 'password'}
                         <FieldError>{form?.error}</FieldError>

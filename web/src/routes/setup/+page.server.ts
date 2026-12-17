@@ -26,22 +26,39 @@ export const actions = {
 		const isPublic = data.get('isPublic') === 'true';
 
 		if (!username || username.toString().length < 2) {
-			return fail(400, { field: 'username', error: 'Username must be at least 2 characters long' });
+			return fail(400, {
+				field: 'username',
+				username: username?.toString() ?? '',
+				extID: extID?.toString() ?? '',
+				error: 'Username must be at least 2 characters long'
+			});
 		}
 
 		if (!password || password.toString().length < 6) {
-			return fail(400, { field: 'password', error: 'Password is required' });
+			return fail(400, {
+				field: 'password',
+				username: username?.toString() ?? '',
+				extID: extID?.toString() ?? '',
+				error: 'Password is required'
+			});
 		}
 
 		if (!extID || extID.toString().length < 2) {
 			return fail(400, {
 				field: 'ext_ID',
+				username: username?.toString() ?? '',
+				extID: extID?.toString() ?? '',
 				error: 'External ID must be at least 2 characters long'
 			});
 		}
 
 		if (!role || role !== 'ADMIN') {
-			return fail(400, { field: 'role', error: 'Role is required' });
+			return fail(400, {
+				field: 'role',
+				username: username?.toString() ?? '',
+				extID: extID?.toString() ?? '',
+				error: 'Role is required'
+			});
 		}
 
 		try {
@@ -51,10 +68,15 @@ export const actions = {
 				cookies,
 				JSON.stringify({ username, password, externalID: extID, role, isPublic })
 			);
-
-			redirect(302, '/auth/login');
 		} catch (error) {
-			return fail(500, { field: null, error: 'Failed to register first user' });
+			return fail(500, {
+				field: null,
+				username: username?.toString() ?? '',
+				extID: extID?.toString() ?? '',
+				error: 'Failed to register first user'
+			});
 		}
+
+		redirect(302, '/auth/login');
 	}
 } satisfies Actions;

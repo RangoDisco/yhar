@@ -18,71 +18,72 @@ export const load: PageServerLoad = async ({ params, cookies }) => {
 	const { userID } = params;
 
 	// PERIOD DATA //
-	const getStreamedPeriodData = async (period: Period) => ({
-		artists: await fetcher<Paginated<Artist>>(
-			`${API_URL}/users/${userID}/stats/artists/top?period=${period}&limit=8`,
-			'GET',
-			cookies,
-			null
-		),
-		albums: await fetcher<Paginated<Album>>(
-			`${API_URL}/users/${userID}/stats/albums/top?&period=${period}&limit=8`,
-			'GET',
-			cookies,
-			null
-		),
-		tracks: await fetcher<Paginated<Track>>(
-			`${API_URL}/users/${userID}/stats/tracks/top?period=${period}&limit=8`,
-			'GET',
-			cookies,
-			null
-		)
-	});
+	const getStreamedPeriodData = async (period: Period) => {
+		const [artists, albums, tracks] = await Promise.all([
+			fetcher<Paginated<Artist>>(
+				`${API_URL}/users/${userID}/stats/artists/top?period=${period}&limit=8`,
+				'GET',
+				cookies,
+				null
+			),
+			fetcher<Paginated<Album>>(
+				`${API_URL}/users/${userID}/stats/albums/top?&period=${period}&limit=8`,
+				'GET',
+				cookies,
+				null
+			),
+			fetcher<Paginated<Track>>(
+				`${API_URL}/users/${userID}/stats/tracks/top?period=${period}&limit=8`,
+				'GET',
+				cookies,
+				null
+			)
+		]);
+		return { artists, albums, tracks };
+	};
 
 	const overall = getStreamedPeriodData(Period.overall).catch(() => null);
 	const year = getStreamedPeriodData(Period.year).catch(() => null);
 	const month = getStreamedPeriodData(Period.month).catch(() => null);
 	const week = await getStreamedPeriodData(Period.week);
 
-	const totalScrobblesStats = await fetcher<TotalScrobbleDurationAndCount>(
-		`${API_URL}/users/${userID}/stats/scrobbles/total`,
-		'GET',
-		cookies,
-		null
-	);
-
-	const history = await fetcher<Paginated<Scrobble>>(
-		`${API_URL}/users/${userID}/scrobbles/history?period=overall&page=1`,
-		'GET',
-		cookies,
-		null
-	);
-
-	// HEATMAP //
-	const timeline = await fetcher<TimelineResult[]>(
-		`${API_URL}/users/${userID}/stats/scrobbles/timeline?period=year&interval=day`,
-		'GET',
-		cookies,
-		null
-	);
+	const [totalScrobblesStats, history, timeline, avgDailyScrobbles, totalDistinctTracksCount] =
+		await Promise.all([
+			fetcher<TotalScrobbleDurationAndCount>(
+				`${API_URL}/users/${userID}/stats/scrobbles/total`,
+				'GET',
+				cookies,
+				null
+			),
+			fetcher<Paginated<Scrobble>>(
+				`${API_URL}/users/${userID}/scrobbles/history?period=overall&page=1`,
+				'GET',
+				cookies,
+				null
+			),
+			fetcher<TimelineResult[]>(
+				`${API_URL}/users/${userID}/stats/scrobbles/timeline?period=year&interval=day`,
+				'GET',
+				cookies,
+				null
+			),
+			fetcher<AvgDailyScrobbles>(
+				`${API_URL}/users/${userID}/stats/scrobbles/daily-avg?period=year`,
+				'GET',
+				cookies,
+				null
+			),
+			fetcher<TotalDistinctCount>(
+				`${API_URL}/users/${userID}/stats/tracks/total`,
+				'GET',
+				cookies,
+				null
+			)
+		]);
 
 	const yearlyScrobbleCount = timeline.reduce(
 		(n, { listenedCount }) => n + (listenedCount || 0),
 		0
-	);
-
-	const avgDailyScrobbles = await fetcher<AvgDailyScrobbles>(
-		`${API_URL}/users/${userID}/stats/scrobbles/daily-avg?period=year`,
-		'GET',
-		cookies,
-		null
-	);
-
-	const totalDistinctTracksCount = await fetcher<TotalDistinctCount>(
-		`${API_URL}/users/${userID}/stats/tracks/total`,
-		'GET',
-		cookies,
-		null
 	);
 
 	return {

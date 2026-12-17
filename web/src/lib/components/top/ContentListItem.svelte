@@ -7,7 +7,7 @@
         contentID?: string | null;
         index: number;
         title: string;
-        parentType: "artists" | "albums";
+        parentType: "artists" | "albums" | null;
         parents: Artist[] | Album[] | null;
         pictureUrl: string | null;
         contentType: ContentType;

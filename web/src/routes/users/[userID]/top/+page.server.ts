@@ -66,7 +66,10 @@ export const load: PageServerLoad = async ({ params, cookies }) => {
 		null
 	);
 
-	const yearlyScrobbleCount = timeline.reduce((n, { listenedCount }) => n + (listenedCount || 0), 0);
+	const yearlyScrobbleCount = timeline.reduce(
+		(n, { listenedCount }) => n + (listenedCount || 0),
+		0
+	);
 
 	const avgDailyScrobbles = await fetcher<AvgDailyScrobbles>(
 		`${API_URL}/users/${userID}/stats/scrobbles/daily-avg?period=year`,

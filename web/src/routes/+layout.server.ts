@@ -1,4 +1,4 @@
-export function load({ cookies, locals }) {
+export function load({ locals }) {
 	const user = locals.user;
 	return {
 		user

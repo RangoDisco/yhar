@@ -17,11 +17,11 @@
 />
 <Tabs.Root value={data.period} onValueChange={handlePeriodChange}>
 	<Tabs.List class="w-full">
-		{#each periods as period}
+		{#each periods as period (period)}
 			<Tabs.Trigger value={period}>{period.charAt(0).toUpperCase() + period.slice(1)}</Tabs.Trigger>
 		{/each}
 	</Tabs.List>
-	{#each periods as period}
+	{#each periods as period (period)}
 		<Tabs.Content value={period} class="flex flex-col gap-8">
 			{#each data.albums.results as album, i (album.id)}
 				<ContentListItem

@@ -1,12 +1,11 @@
 <script lang="ts">
-	import ContentListWrapper from '#lib/components/top/ContentListWrapper.svelte';
-	import ContentListItem from '#lib/components/top/ContentListItem.svelte';
 	import { page } from '$app/state';
+	import { resolve } from '$app/paths';
 	import UploadableImage from '#lib/components/top/UploadableImage.svelte';
 	import SvelteHead from '#lib/components/SvelteHead.svelte';
 	import MusicBrainzLogo from '#lib/components/logo/MusicBrainzLogo.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import HistoryList from "#lib/components/top/tracks/HistoryList.svelte";
+	import HistoryList from '#lib/components/top/tracks/HistoryList.svelte';
 
 	let { data } = $props();
 </script>
@@ -24,15 +23,20 @@
 		<div class="flex flex-col">
 			<p class="text-3xl lg:text-4xl">{data.track.title}</p>
 			<div class="flex items-center gap-1">
-				{#each data.track.artists as artist, i}
+				{#each data.track.artists as artist, i (i)}
 					{#if i < 3}
 						{#if i !== 0}
 							·
 						{/if}
 						<a
 							class="text-sm text-muted-foreground hover:underline"
-							href="/users/{page.params.userID}/top/artists/{artist.id}">{artist.name}</a
+							href={resolve('/users/[userID]/top/artists/[artistID]', {
+								userID: page.params.userID as string,
+								artistID: artist.id
+							})}
 						>
+							{artist.name}
+						</a>
 					{/if}
 				{/each}
 			</div>
@@ -50,26 +54,26 @@
 		</div>
 	</section>
 	<HistoryList
-			scrobbles={data.history.results}
-			url="history?tracks={data.track.id}"
-			parentType="albums"
+		scrobbles={data.history.results}
+		url={resolve(`users/${page.params.userID}/history?tracks=${data.track.id}`)}
+		parentType="albums"
 	/>
-<!--	<div class="flex flex-col gap-8">-->
-<!--		&lt;!&ndash;TOP TRACKS&ndash;&gt;-->
-<!--		<ContentListWrapper title="Top tracks">-->
-<!--			<div class="flex flex-col gap-4">-->
-<!--				{#each data.tracks.results as track, i (track.id)}-->
-<!--					<ContentListItem-->
-<!--						index={i + 1}-->
-<!--						title={track.title}-->
-<!--						pictureUrl={track.picture_url}-->
-<!--						scrobbleCount={track.scrobble_count}-->
-<!--						parentType="artists"-->
-<!--						parents={track.artists}-->
-<!--						contentType="tracks"-->
-<!--					/>-->
-<!--				{/each}-->
-<!--			</div>-->
-<!--		</ContentListWrapper>-->
-<!--	</div>-->
+	<!--	<div class="flex flex-col gap-8">-->
+	<!--		&lt;!&ndash;TOP TRACKS&ndash;&gt;-->
+	<!--		<ContentListWrapper title="Top tracks">-->
+	<!--			<div class="flex flex-col gap-4">-->
+	<!--				{#each data.tracks.results as track, i (track.id)}-->
+	<!--					<ContentListItem-->
+	<!--						index={i + 1}-->
+	<!--						title={track.title}-->
+	<!--						pictureUrl={track.picture_url}-->
+	<!--						scrobbleCount={track.scrobble_count}-->
+	<!--						parentType="artists"-->
+	<!--						parents={track.artists}-->
+	<!--						contentType="tracks"-->
+	<!--					/>-->
+	<!--				{/each}-->
+	<!--			</div>-->
+	<!--		</ContentListWrapper>-->
+	<!--	</div>-->
 </main>

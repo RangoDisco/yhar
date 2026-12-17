@@ -5,8 +5,10 @@ export function cn(...inputs: ClassValue[]) {
 	return twMerge(clsx(inputs));
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const debounce = (callback: any, wait: number) => {
 	let timeoutId: number | undefined;
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	return (...args: any[]) => {
 		window.clearTimeout(timeoutId);
 		timeoutId = window.setTimeout(() => {

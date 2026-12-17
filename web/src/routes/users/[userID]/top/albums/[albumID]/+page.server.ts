@@ -37,6 +37,6 @@ export const load: PageServerLoad = async ({ params, cookies, locals }) => {
 		tracks,
 		user: locals.user,
 		timeline,
-		yearlyScrobbleCount,
+		yearlyScrobbleCount
 	};
 };

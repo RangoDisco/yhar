@@ -44,22 +44,22 @@ func (r *StatsRepository) FindTopArtistsForUser(ctx context.Context, params *Sta
 	var res []response.TopArtistResult
 	var totalCount int64
 
-	query := r.buildBaseStatQuery(ctx, params).
-		Select("ar.id AS id, ar.name AS name, ar.music_brainz_id as music_brainz_id, COUNT(scrobbles.id) AS scrobble_count, " +
-			"i.path AS \"picturePath\", i.type AS \"pictureType\"").
-		Joins("LEFT JOIN images i ON i.id = ar.picture_id").
-		Group("ar.id, ar.name, i.path, i.type")
+	query := r.buildBaseStatQuery(ctx, params)
 
 	if params.TargetContent != "" {
 		query = query.Where("ar.id = ?", params.TargetID)
 	}
 
-	err := query.Count(&totalCount).Error
+	err := query.Select("COUNT(DISTINCT ar.id)").Scan(&totalCount).Error
 	if err != nil {
 		return nil, 0, fmt.Errorf("unable to count top artists: %w", err)
 	}
 
-	err = query.Order("scrobble_count DESC").
+	err = query.Select("ar.id AS id, ar.name AS name, ar.music_brainz_id as music_brainz_id, COUNT(scrobbles.id) AS scrobble_count, " +
+		"i.path AS \"picturePath\", i.type AS \"pictureType\"").
+		Joins("LEFT JOIN images i ON i.id = ar.picture_id").
+		Group("ar.id, ar.name, i.path, i.type").
+		Order("scrobble_count DESC").
 		Scopes(Paginate(page, limit)).
 		Find(&res).Error
 
@@ -74,17 +74,7 @@ func (r *StatsRepository) FindTopAlbumsForUser(ctx context.Context, params *Stat
 	var totalCount int64
 
 	query := r.buildBaseStatQuery(ctx, params).
-		Select("al.id as id, al.title as title, al.music_brainz_id as music_brainz_id, " +
-			"i.path AS \"picturePath\", i.type AS \"pictureType\", " +
-			"COUNT(DISTINCT scrobbles.id) AS scrobble_count, " +
-			"JSON_AGG(DISTINCT jsonb_build_object('id', ar_al.id, 'name', ar_al.name, " +
-			"'picturePath', ari.path, 'pictureType', ari.type)) as artists").
-		Joins("JOIN albums al ON al.id = tr.album_id").
-		Joins("LEFT JOIN images i ON i.id = al.picture_id").
-		Joins("JOIN artist_albums aral ON aral.album_id = al.id").
-		Joins("JOIN artists ar_al ON ar_al.id = aral.artist_id").
-		Joins("LEFT JOIN images ari ON ari.id = ar_al.picture_id").
-		Group("al.id, al.title, i.path, i.type")
+		Joins("JOIN albums al ON al.id = tr.album_id")
 
 	// TODO: bit weird
 	if params.TargetContent == request.ContentTypeArtist {
@@ -93,12 +83,21 @@ func (r *StatsRepository) FindTopAlbumsForUser(ctx context.Context, params *Stat
 		query = query.Where("al.id = ? ", params.TargetID)
 	}
 
-	err := query.Count(&totalCount).Error
+	err := query.Select("COUNT(DISTINCT al.id)").Scan(&totalCount).Error
 	if err != nil {
 		return nil, 0, fmt.Errorf("unable to count top albums: %w", err)
 	}
 
-	err = query.
+	err = query.Select("al.id as id, al.title as title, al.music_brainz_id as music_brainz_id, " +
+		"i.path AS \"picturePath\", i.type AS \"pictureType\", " +
+		"COUNT(DISTINCT scrobbles.id) AS scrobble_count, " +
+		"JSON_AGG(DISTINCT jsonb_build_object('id', ar_al.id, 'name', ar_al.name, " +
+		"'picturePath', ari.path, 'pictureType', ari.type)) as artists").
+		Joins("LEFT JOIN images i ON i.id = al.picture_id").
+		Joins("JOIN artist_albums aral ON aral.album_id = al.id").
+		Joins("JOIN artists ar_al ON ar_al.id = aral.artist_id").
+		Joins("LEFT JOIN images ari ON ari.id = ar_al.picture_id").
+		Group("al.id, al.title, i.path, i.type").
 		Order("scrobble_count DESC").
 		Scopes(Paginate(page, limit)).
 		Find(&res).Error
@@ -115,16 +114,7 @@ func (r *StatsRepository) FindTopTracksForUser(ctx context.Context, params *Stat
 	var totalCount int64
 
 	query := r.buildBaseStatQuery(ctx, params).
-		Select("tr.id as id, tr.title as title, tr.music_brainz_id as music_brainz_id, " +
-			"i.path AS \"picturePath\", i.type AS \"pictureType\", " +
-			"jsonb_build_object('id', al.id, 'title', al.title, 'picturePath', i.path, 'pictureType', i.type) as album, " +
-			"COUNT(DISTINCT scrobbles.id) AS scrobble_count, " +
-			"JSON_AGG(DISTINCT jsonb_build_object('id', ar.id, 'name', ar.name, " +
-			"'picturePath', ari.path, 'pictureType', ari.type)) as artists").
-		Joins("JOIN albums al ON al.id = tr.album_id").
-		Joins("LEFT JOIN images i ON i.id = al.picture_id").
-		Joins("LEFT JOIN images ari ON ari.id = ar.picture_id").
-		Group("tr.id, tr.title, tr.music_brainz_id, al.id, i.path, i.type")
+		Joins("JOIN albums al ON al.id = tr.album_id")
 
 	switch params.TargetContent {
 	case request.ContentTypeArtist:
@@ -135,12 +125,21 @@ func (r *StatsRepository) FindTopTracksForUser(ctx context.Context, params *Stat
 		query = query.Where("tr.id = ?", params.TargetID)
 	}
 
-	err := query.Count(&totalCount).Error
+	err := query.Select("COUNT(DISTINCT tr.id)").Scan(&totalCount).Error
 	if err != nil {
 		return nil, 0, fmt.Errorf("unable to count top tracks: %w", err)
 	}
 
-	err = query.Order("scrobble_count DESC").
+	err = query.Select("tr.id as id, tr.title as title, tr.music_brainz_id as music_brainz_id, " +
+		"i.path AS \"picturePath\", i.type AS \"pictureType\", " +
+		"jsonb_build_object('id', al.id, 'title', al.title, 'picturePath', i.path, 'pictureType', i.type) as album, " +
+		"COUNT(DISTINCT scrobbles.id) AS scrobble_count, " +
+		"JSON_AGG(DISTINCT jsonb_build_object('id', ar.id, 'name', ar.name, " +
+		"'picturePath', ari.path, 'pictureType', ari.type)) as artists").
+		Joins("LEFT JOIN images i ON i.id = al.picture_id").
+		Joins("LEFT JOIN images ari ON ari.id = ar.picture_id").
+		Group("tr.id, tr.title, tr.music_brainz_id, al.id, i.path, i.type").
+		Order("scrobble_count DESC").
 		Scopes(Paginate(page, limit)).
 		Find(&res).Error
 
@@ -154,31 +153,32 @@ func (r *StatsRepository) FindByUserID(ctx context.Context, params *StatsQueryPa
 	var res []response.HistoryResult
 	var totalCount int64
 
-	query := r.buildBaseStatQuery(ctx, params).
-		Select("scrobbles.id as id, scrobbles.scrobbled_at as scrobbled_at, " +
-			"json_build_object('id', tr.id, 'title', tr.title, " +
-			"'picturePath', i.path, " +
-			"'album', jsonb_build_object('id', al.id, 'title', al.title, " +
-			"'picturePath', i.path), " +
-			"'artists', JSON_AGG(DISTINCT jsonb_build_object('id', ar.id, 'name', ar.name, " +
-			"'picturePath', ari.path))) as track").
-		Joins("JOIN albums al ON al.id = tr.album_id").
-		Joins("LEFT JOIN images i ON i.id = al.picture_id").
-		Joins("LEFT JOIN images ari ON ari.id = ar.picture_id").
-		Group("scrobbles.id, tr.id, tr.title, al.id, scrobbles.scrobbled_at, i.path, i.type")
+	query := r.buildBaseStatQuery(ctx, params)
 
-	if params.TargetContent == request.ContentTypeArtist {
-		query = query.Where("EXISTS(SELECT 1 FROM track_artists trar2 WHERE trar2.track_id = tr.id AND trar2.artist_id = ?)", params.TargetID)
-	} else if params.TargetContent == request.ContentTypeTrack {
-		query = query.Where("tr.id = ?", params.TargetID)
+	switch params.TargetContent {
+	case request.ContentTypeTrack:
+		query = query.Where("scrobbles.track_id = ?", params.TargetID)
+	case request.ContentTypeArtist:
+		query = query.Where("EXISTS (SELECT 1 FROM track_artists ta WHERE ta.track_id = scrobbles.track_id AND ta.artist_id = ?)", params.TargetID)
 	}
 
-	err := query.Count(&totalCount).Error
+	err := query.Select("COUNT(DISTINCT scrobbles.id)").Scan(&totalCount).Error
 	if err != nil {
 		return nil, 0, fmt.Errorf("unable to count scrobbles: %w", err)
 	}
 
-	err = query.Order("scrobbled_at DESC").
+	err = query.Select("scrobbles.id as id, scrobbles.scrobbled_at as scrobbled_at, " +
+		"json_build_object('id', tr.id, 'title', tr.title, " +
+		"'picturePath', i.path, " +
+		"'album', jsonb_build_object('id', al.id, 'title', al.title, " +
+		"'picturePath', i.path), " +
+		"'artists', JSON_AGG(DISTINCT jsonb_build_object('id', ar.id, 'name', ar.name, " +
+		"'picturePath', ari.path))) as track").
+		Joins("JOIN albums al ON al.id = tr.album_id").
+		Joins("LEFT JOIN images i ON i.id = al.picture_id").
+		Joins("LEFT JOIN images ari ON ari.id = ar.picture_id").
+		Group("scrobbles.id, tr.id, tr.title, al.id, scrobbles.scrobbled_at, i.path, i.type").
+		Order("scrobbled_at DESC").
 		Scopes(Paginate(page, limit)).
 		Find(&res).Error
 

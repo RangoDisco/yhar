@@ -38,7 +38,7 @@
 
                         <Field>
                             <FieldLabel for="password">Password</FieldLabel>
-                            <Input name="password" id="password" type="password" required value={form?.password ?? ''}/>
+                            <Input name="password" id="password" type="password" required/>
                             {#if form?.field === 'password'}
                                 <FieldError>{form?.error}</FieldError>
                             {/if}

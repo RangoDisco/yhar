@@ -18,7 +18,7 @@
 			pictureUrl={`/images/${data.track.picturePath}`}
 			alt="{data.track.title}'s picture"
 			contentType="albums"
-			contentID={parseInt(data.track.id)}
+			contentID={Number(data.track.album.id)}
 			uploadEnabled={data.user?.role === 'ADMIN'}
 		/>
 		<div class="flex flex-col">
@@ -41,7 +41,7 @@
 				<Button
 					variant="ghost"
 					size="icon-lg"
-					href="https://musicbrainz.org/release/{data.track.music_brainz_id}"
+					href="https://musicbrainz.org/recording/{data.track.music_brainz_id}"
 					target="_blank"
 				>
 					<MusicBrainzLogo />

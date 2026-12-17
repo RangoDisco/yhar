@@ -132,6 +132,18 @@ func (s *MetadataService) findProviderByName(name string) providers.MetadataProv
 	return nil
 }
 
+func isSameArtist(a, b providers.ArtistMetadata) bool {
+	if a.MBID == nil && b.MBID == nil {
+		return a.Name == b.Name
+	}
+
+	if a.MBID == nil || b.MBID == nil {
+		return false
+	}
+
+	return *a.MBID == *b.MBID
+}
+
 func (s *MetadataService) addPicturesToArtists(ctx context.Context, trackInfo *providers.TrackMetadata) {
 	dProvider := s.findProviderByName("deezer")
 	if dProvider == nil {
@@ -155,9 +167,9 @@ func (s *MetadataService) addPicturesToArtists(ctx context.Context, trackInfo *p
 		alreadyHasImg := false
 		// No need to fetch the image if the artists also appears on the track, as it will be found when trying to GetOrCreate
 		for _, tAr := range trackInfo.Artists {
-			if albumArtists.MBID == tAr.MBID {
+			if isSameArtist(albumArtists, tAr) {
 				alreadyHasImg = true
-				continue
+				break
 			}
 		}
 

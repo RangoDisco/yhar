@@ -24,6 +24,7 @@ type TopAlbumResult struct {
 type TrackResult struct {
 	ID            int64             `json:"id"`
 	Title         string            `json:"title"`
+	MusicBrainzID *string           `json:"music_brainz_id,omitempty"`
 	Artists       []TopArtistResult `json:"artists" gorm:"serializer:json"`
 	Album         TopAlbumResult    `json:"album" gorm:"serializer:json"`
 	ScrobbleCount *int              `json:"scrobble_count,omitempty"` // could be nil in the history query

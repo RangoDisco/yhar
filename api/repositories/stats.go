@@ -115,7 +115,7 @@ func (r *StatsRepository) FindTopTracksForUser(ctx context.Context, params *Stat
 	var totalCount int64
 
 	query := r.buildBaseStatQuery(ctx, params).
-		Select("tr.id as id, tr.title as title, " +
+		Select("tr.id as id, tr.title as title, tr.music_brainz_id as music_brainz_id, " +
 			"i.path AS \"picturePath\", i.type AS \"pictureType\", " +
 			"jsonb_build_object('id', al.id, 'title', al.title, 'picturePath', i.path, 'pictureType', i.type) as album, " +
 			"COUNT(DISTINCT scrobbles.id) AS scrobble_count, " +
@@ -124,7 +124,7 @@ func (r *StatsRepository) FindTopTracksForUser(ctx context.Context, params *Stat
 		Joins("JOIN albums al ON al.id = tr.album_id").
 		Joins("LEFT JOIN images i ON i.id = al.picture_id").
 		Joins("LEFT JOIN images ari ON ari.id = ar.picture_id").
-		Group("tr.id, tr.title, al.id, i.path, i.type")
+		Group("tr.id, tr.title, tr.music_brainz_id, al.id, i.path, i.type")
 
 	switch params.TargetContent {
 	case request.ContentTypeArtist:

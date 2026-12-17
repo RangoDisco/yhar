@@ -13,8 +13,8 @@ import (
 func RequirePermissions(perms []models.PermissionName) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		rawUser, exists := c.Get("user")
-		if !exists {
-			common.RespondWithError(c, http.StatusForbidden, errors.New("no user found in context"), "Unauthorized")
+		if !exists || rawUser == nil {
+			common.RespondWithError(c, http.StatusUnauthorized, errors.New("no user found in context"), "Unauthorized")
 			return
 		}
 

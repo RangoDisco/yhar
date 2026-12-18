@@ -90,7 +90,7 @@ func AutoWire(db *gorm.DB, env *Env) (*Repositories, *Services, *Handlers, *Poll
 	artistService := services.NewArtistService(repos.Artist, imageService, genreService)
 	metaService := services.NewMetadataService(pvds)
 	trackService := services.NewTrackService(repos.Track)
-	userService := services.NewUserService(repos.User)
+	userService := services.NewUserService(repos.User, repos.Role)
 	scrobbleStatsService := services.NewScrobbleStatsService(repos.Stats)
 	scrobbleService := services.NewScrobbleService(repos.Scrobble, userService, trackService, artistService, albumService, metaService)
 	sessionService := services.NewSessionService(repos.Session, scrobbleService)

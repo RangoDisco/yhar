@@ -37,7 +37,7 @@ func (uo UserOrigin) Value() (driver.Value, error) {
 type User struct {
 	Timestamps
 	ID         int64      `json:"id" gorm:"primary_key;autoIncrement"`
-	Username   string     `json:"username" gorm:"type:varchar(75);not null"`
+	Username   string     `json:"username" gorm:"type:varchar(75);not null;uniqueIndex:,where:deleted_at IS NULL"`
 	Origin     string     `json:"origin" gorm:"type:varchar(255);not null"`
 	ExternalID string     `json:"external_id" gorm:"type:varchar(255);default: null;uniqueIndex"`
 	Scrobbles  []Scrobble `json:"scrobbles" gorm:"foreignKey:UserID;"`

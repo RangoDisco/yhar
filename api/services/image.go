@@ -16,6 +16,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"time"
 
 	_ "image/jpeg"
 	_ "image/png"
@@ -38,6 +39,8 @@ var DefaultConfig = FileConfig{
 	AllowedTypes:      []string{"image/jpeg", "image/png", "image/gif", "image/webp"},
 	AllowedExtensions: []string{".jpg", ".jpeg", ".png", ".gif", ".webp"},
 }
+
+var httpClient = &http.Client{Timeout: 15 * time.Second}
 
 type ImageService struct {
 	repo *repositories.ImageRepository
@@ -97,7 +100,7 @@ func (s *ImageService) SaveDistant(ctx context.Context, url string) (string, err
 		return "", fmt.Errorf("unable to build req: %w", err)
 	}
 
-	res, err := http.DefaultClient.Do(req)
+	res, err := httpClient.Do(req)
 	if err != nil {
 		return "", fmt.Errorf("unable to fetch img")
 	}
@@ -109,9 +112,17 @@ func (s *ImageService) SaveDistant(ctx context.Context, url string) (string, err
 		}
 	}(res.Body)
 
-	data, err := io.ReadAll(res.Body)
+	if res.StatusCode != http.StatusOK {
+		return "", fmt.Errorf("unable to fetch img: server returned %s", res.Status)
+	}
+
+	data, err := io.ReadAll(io.LimitReader(res.Body, DefaultConfig.MaxSize+1))
 	if err != nil {
 		return "", fmt.Errorf("unable to read image: %w", err)
+	}
+
+	if int64(len(data)) > DefaultConfig.MaxSize {
+		return "", fmt.Errorf("image is larger than %d bytes", DefaultConfig.MaxSize)
 	}
 
 	return s.SaveLocally(ctx, data)

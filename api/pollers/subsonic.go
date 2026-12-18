@@ -31,6 +31,10 @@ type SubsonicPoller struct {
 // Used for salt generation
 var letters = []rune("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")
 
+var httpClient = &http.Client{Timeout: 15 * time.Second}
+
+const maxPollResponseBytes = 1 << 20
+
 func NewSubsonicPoller(sessionService *services.SessionService, sessionRepo *repositories.SessionRepository, baseUrl, username, password string) PlayerPoller {
 	return &SubsonicPoller{
 		name:           "subsonic",
@@ -53,7 +57,10 @@ func (p *SubsonicPoller) Start(ctx context.Context) {
 	for {
 		select {
 		case <-ticker.C:
-			err := p.PollPlaying(ctx)
+			// Bit long but some polls also fetch MusicBrainz for metadata.
+			pollCtx, cancel := context.WithTimeout(ctx, 2*time.Minute)
+			err := p.PollPlaying(pollCtx)
+			cancel()
 			if err != nil {
 				slog.Error("unable to poll subsonic", slog.String("error", err.Error()))
 			}
@@ -80,7 +87,7 @@ func (p *SubsonicPoller) PollPlaying(ctx context.Context) error {
 		return fmt.Errorf("unable to create request: %w", err)
 	}
 
-	res, err := http.DefaultClient.Do(req)
+	res, err := httpClient.Do(req)
 	if err != nil {
 		return fmt.Errorf("unable to send request: %w", err)
 	}
@@ -92,7 +99,11 @@ func (p *SubsonicPoller) PollPlaying(ctx context.Context) error {
 		}
 	}(res.Body)
 
-	err = xml.NewDecoder(res.Body).Decode(&nowPlayingRes)
+	if res.StatusCode != http.StatusOK {
+		return fmt.Errorf("subsonic returned %s", res.Status)
+	}
+
+	err = xml.NewDecoder(io.LimitReader(res.Body, maxPollResponseBytes)).Decode(&nowPlayingRes)
 	if err != nil {
 		return fmt.Errorf("unable to decode response: %w", err)
 	}

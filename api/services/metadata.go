@@ -114,7 +114,7 @@ func (s *MetadataService) buildManualProviderInfos(infos *providers.ScrobbleData
 				Title:     infos.Album,
 				MBID:      nil,
 				Artists:   artists,
-				AlbumType: string(models.ALBUM),
+				AlbumType: string(models.AlbumTypeAlbum),
 			},
 			Duration: duration,
 			ISRC:     "",

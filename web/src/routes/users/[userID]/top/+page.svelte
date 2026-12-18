@@ -11,6 +11,9 @@
 	import Heatmap from '#lib/components/heatmap/Heatmap.svelte';
 	import StatCard from '#lib/components/top/StatCard.svelte';
 	import dayjs from 'dayjs';
+	import duration from 'dayjs/plugin/duration.js';
+
+	dayjs.extend(duration);
 
 	const { data } = $props();
 	const periods = [Period.week, Period.month, Period.year, Period.overall];
@@ -29,7 +32,8 @@
 				/>
 				<StatCard
 					title="Total time"
-					description={dayjs(data.totalScrobblesStats.totalDuration).format('DD [days]')}
+					description={dayjs.duration(data.totalScrobblesStats.totalDuration).asDays().toFixed(0) +
+						' days'}
 				/>
 				<StatCard
 					title="Avg listens per day"

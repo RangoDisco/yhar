@@ -40,6 +40,9 @@ func (r *SearchRepository) Search(ctx context.Context, params request.SearchQuer
 	err = query.Order("rank DESC").
 		Scopes(Paginate(params.Pagination.Page, params.Pagination.Limit)).
 		Find(&res).Error
+	if err != nil {
+		return nil, 0, fmt.Errorf("unable to search: %w", err)
+	}
 
 	return res, totalCount, nil
 }

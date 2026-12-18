@@ -1,6 +1,8 @@
 package config
 
 import (
+	"context"
+	"log"
 	"time"
 
 	sentrygin "github.com/getsentry/sentry-go/gin"
@@ -8,14 +10,21 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/rangodisco/yhar/api/middlewares"
 	"github.com/rangodisco/yhar/api/models"
+	"golang.org/x/time/rate"
 )
 
 func SetupRouter(
+	ctx context.Context,
 	s *Services,
 	h *Handlers,
 	authMiddleware gin.HandlerFunc,
+	trustedProxies []string,
 ) *gin.Engine {
 	r := gin.New()
+	err := r.SetTrustedProxies(trustedProxies)
+	if err != nil {
+		log.Fatalf("invalid TRUSTED_PROXIES: %v", err)
+	}
 
 	r.Static("/images", "images")
 
@@ -24,7 +33,7 @@ func SetupRouter(
 	api.Use(middlewares.LoggerMiddleware())
 	api.Use(cors.Default())
 	api.Use(middlewares.SecurityMiddleware())
-	api.Use(middlewares.RateLimiter())
+	api.Use(middlewares.RateLimiter(ctx, 10, 20))
 	api.Use(middlewares.TimeoutMiddleware(10 * time.Second))
 
 	api.GET("/health", h.Health.Check)
@@ -33,9 +42,10 @@ func SetupRouter(
 	params.GET("/setup", h.Parameter.GetIsSetup)
 
 	// AUTH
+	authLimiter := middlewares.RateLimiter(ctx, rate.Every(time.Minute/5), 5)
 	auth := api.Group("/auth")
-	auth.POST("/login", h.Auth.Login)
-	auth.POST("/refresh", h.Auth.Refresh)
+	auth.POST("/login", authLimiter, h.Auth.Login)
+	auth.POST("/refresh", authLimiter, h.Auth.Refresh)
 	auth.POST("/register-first", h.Auth.RegisterFirstUser)
 
 	protected := api.Group("/")

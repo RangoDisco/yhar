@@ -3,6 +3,7 @@ package config
 import (
 	"log"
 	"os"
+	"strings"
 )
 
 type Env struct {
@@ -18,6 +19,7 @@ type Env struct {
 	SubsonicBaseURL  string
 	SubsonicUser     string
 	SubsonicPassword string
+	TrustedProxies   []string
 }
 
 var env *Env
@@ -36,6 +38,7 @@ func Load() *Env {
 		SubsonicBaseURL:  os.Getenv("SUBSONIC_BASE_URL"),
 		SubsonicUser:     os.Getenv("SUBSONIC_USER"),
 		SubsonicPassword: os.Getenv("SUBSONIC_PASSWORD"),
+		TrustedProxies:   strings.Fields(os.Getenv("TRUSTED_PROXIES")),
 	}
 
 	required := []struct{ name, value string }{

@@ -64,7 +64,7 @@ func main() {
 	config.SetupLogger(ctx)
 
 	// Start router
-	r := config.SetupRouter(serverServices, handlers, middlewares.Authenticate(serverServices.Auth, env.JWTSecret))
+	r := config.SetupRouter(ctx, serverServices, handlers, middlewares.Authenticate(serverServices.Auth, env.JWTSecret), env.TrustedProxies)
 
 	srv := &http.Server{
 		Addr:    ":8080",

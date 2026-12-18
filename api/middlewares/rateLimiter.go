@@ -1,16 +1,23 @@
 package middlewares
 
 import (
+	"context"
+	"errors"
 	"net/http"
 	"sync"
+	"time"
 
 	"github.com/gin-gonic/gin"
+	"github.com/rangodisco/yhar/api/common"
 	"golang.org/x/time/rate"
 )
 
-func RateLimiter() gin.HandlerFunc {
+var ErrRateLimitExceeded = errors.New("rate limit exceeded")
+
+func RateLimiter(ctx context.Context, limit rate.Limit, burst int) gin.HandlerFunc {
 	type client struct {
-		limiter *rate.Limiter
+		limiter  *rate.Limiter
+		lastSeen time.Time
 	}
 
 	var (
@@ -18,21 +25,39 @@ func RateLimiter() gin.HandlerFunc {
 		clients = make(map[string]*client)
 	)
 
+	go func() {
+		ticker := time.NewTicker(time.Minute)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-ticker.C:
+				mu.Lock()
+				for ip, cl := range clients {
+					if time.Since(cl.lastSeen) > 3*time.Minute {
+						delete(clients, ip)
+					}
+				}
+				mu.Unlock()
+			}
+		}
+	}()
+
 	return func(c *gin.Context) {
 		ip := c.ClientIP()
 
 		mu.Lock()
-		if _, exists := clients[ip]; !exists {
-			// Allow 10 requests per second with a burst of 20
-			clients[ip] = &client{limiter: rate.NewLimiter(10, 20)}
+		cl, exists := clients[ip]
+		if !exists {
+			cl = &client{limiter: rate.NewLimiter(limit, burst)}
+			clients[ip] = cl
 		}
-		cl := clients[ip]
+		cl.lastSeen = time.Now()
 		mu.Unlock()
 
 		if !cl.limiter.Allow() {
-			c.AbortWithStatusJSON(http.StatusTooManyRequests, gin.H{
-				"error": "rate limit exceeded",
-			})
+			common.RespondWithError(c, http.StatusTooManyRequests, ErrRateLimitExceeded, ErrRateLimitExceeded.Error())
 			return
 		}
 

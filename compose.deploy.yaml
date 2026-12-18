@@ -24,6 +24,7 @@ services:
     environment:
       - JWT_SECRET=${JWT_SECRET}
       - REFRESH_SECRET=${REFRESH_SECRET}
+      - TRUSTED_PROXIES=${TRUSTED_PROXIES:-}
       - DB_NAME=${DB_NAME}
       - DB_PASSWORD=${DB_PASSWORD}
       - DB_USER=${DB_USER}

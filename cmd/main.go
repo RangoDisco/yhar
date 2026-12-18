@@ -42,7 +42,7 @@ func main() {
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
 
-	_, serverServices, handlers, pollers, importers := config.AutoWire(yDb, env)
+	_, serverServices, handlers, pollers, _ := config.AutoWire(yDb, env)
 
 	// Start pollers (subsonic only for now)
 	if env.GinMode == gin.ReleaseMode && env.SubsonicBaseURL != "" && pollers.Subsonic != nil {
@@ -50,15 +50,16 @@ func main() {
 		log.Println("Started Subsonic poller")
 	}
 
-	// Import historic data
-	if importers.Maloja != nil {
-		go func() {
-			err := importers.Maloja.Import(ctx)
-			if err != nil {
-				log.Printf("Failed to import Maloja's data :%v", err)
-			}
-		}()
-	}
+	// TODO: TEMP DISABLE BEFORE CHOOSING HOW I WANNA HANDLE IMPORTS
+	//// Import historic data
+	//if importers.Maloja != nil {
+	//	go func() {
+	//		err := importers.Maloja.Import(ctx)
+	//		if err != nil {
+	//			log.Printf("Failed to import Maloja's data :%v", err)
+	//		}
+	//	}()
+	//}
 
 	config.SetupLogger(ctx)
 

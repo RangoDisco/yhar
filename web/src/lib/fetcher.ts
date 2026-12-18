@@ -1,4 +1,5 @@
 import { type Cookies, error, redirect } from '@sveltejs/kit';
+import { getRequestEvent } from '$app/server';
 import { jwtDecode } from 'jwt-decode';
 
 import { API_URL } from '$app/env/private';
@@ -17,6 +18,9 @@ export async function fetcher<T>(
 	if (token) {
 		headers.set('Authorization', `Bearer ${token}`);
 	}
+
+	const address = getRequestEvent().getClientAddress();
+	headers.set('X-Forwarded-For', address);
 
 	const response = await fetch(url, { method, headers, body });
 
@@ -47,7 +51,8 @@ export async function fetcher<T>(
 	const refreshResponse = await fetch(`${API_URL}/auth/refresh`, {
 		method: 'POST',
 		headers: new Headers({
-			'Content-Type': 'application/json'
+			'Content-Type': 'application/json',
+			'X-Forwarded-For': address
 		}),
 		body: JSON.stringify({ refresh_token: refresh })
 	});

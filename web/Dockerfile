@@ -26,4 +26,5 @@ COPY --from=web-prod-build /app/node_modules ./node_modules
 COPY --from=web-prod-build /app/build ./build
 EXPOSE 3000
 ENV NODE_ENV=production
+ENV ADDRESS_HEADER=x-forwarded-for
 CMD [ "node", "build/index.js" ]

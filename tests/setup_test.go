@@ -36,7 +36,7 @@ func TestMain(m *testing.M) {
 
 	code := m.Run()
 
-	sqlDB, err = db.DB();
+	sqlDB, err := db.DB()
 	if err == nil {
 		sqlDB.Close()
 	}

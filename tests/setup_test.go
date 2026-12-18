@@ -63,18 +63,20 @@ func SetupRouter(t *testing.T, db *gorm.DB, caller *models.User) *gin.Engine {
 	t.Helper()
 	gin.SetMode(gin.TestMode)
 
-	_, s, h, _, _ := config.AutoWire(db, &config.Env{
+	env := &config.Env{
 		JWTSecret:     os.Getenv("JWT_SECRET"),
 		RefreshSecret: os.Getenv("REFRESH_SECRET"),
-	})
-
-	if caller != nil {
-		return config.SetupRouter(s, h, func(c *gin.Context) {
-			c.Set("user", &request.UserPassport{ID: caller.ID, Username: caller.Username, Role: caller.Role})
-		})
 	}
 
-	return config.SetupRouter(s, h, func(c *gin.Context) {
+	_, s, h, _, _ := config.AutoWire(db, env)
+
+	if caller != nil {
+		return config.SetupRouter(t.Context(), s, h, func(c *gin.Context) {
+			c.Set("user", &request.UserPassport{ID: caller.ID, Username: caller.Username, Role: caller.Role})
+		}, env.TrustedProxies)
+	}
+
+	return config.SetupRouter(t.Context(), s, h, func(c *gin.Context) {
 		c.Set("user", nil)
-	})
+	}, env.TrustedProxies)
 }

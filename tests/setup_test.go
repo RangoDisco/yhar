@@ -1,6 +1,7 @@
 package tests
 
 import (
+	"log"
 	"os"
 	"testing"
 
@@ -12,28 +13,48 @@ import (
 	"gorm.io/gorm"
 )
 
-func init() {
-	dsn := os.Getenv("TEST_DSN")
-	db, _ := gorm.Open(postgres.Open(dsn))
+var testDB *gorm.DB
 
-	err := config.SetupSchema(db)
+func TestMain(m *testing.M) {
+	dsn := os.Getenv("TEST_DSN")
+	db, err := gorm.Open(postgres.Open(dsn))
 	if err != nil {
-		panic(err)
+		log.Fatalf("open test database: %v", err)
+	}
+
+	err = config.SetupSchema(db)
+	if err != nil {
+		log.Fatalf("setup schema: %v", err)
 	}
 
 	err = config.SeedData(db)
 	if err != nil {
-		panic(err)
+		log.Fatalf("seed data: %v", err)
 	}
+
+	testDB = db
+
+	code := m.Run()
+
+	sqlDB, err = db.DB();
+	if err == nil {
+		sqlDB.Close()
+	}
+
+	os.Exit(code)
 }
 
 func SetupDB(t *testing.T) *gorm.DB {
 	t.Helper()
 
-	dsn := os.Getenv("TEST_DSN")
-	db, _ := gorm.Open(postgres.Open(dsn))
+	tx := testDB.Begin()
+	if tx.Error != nil {
+		t.Fatalf("begin test transaction: %v", tx.Error)
+	}
 
-	tx := db.Begin()
+	t.Cleanup(func() {
+		tx.Rollback()
+	})
 
 	return tx
 }

@@ -6,18 +6,17 @@ import (
 	"testing"
 
 	"github.com/rangodisco/yhar/api/models"
-	"github.com/rangodisco/yhar/tests/factories"
 	"github.com/stretchr/testify/assert"
 	"gorm.io/gorm"
 )
 
 func TestDeleteScrobble(t *testing.T) {
 	db := SetupDB(t)
-	privateUser := factories.SeedUser(t, db, "private", "123", "USER", false)
-	regularUser := factories.SeedUser(t, db, "regular", "123", "USER", true)
-	tracks := factories.CreateScrobbleContent(t, db)
+	privateUser := SeedUser(t, db, "private", "123", "USER", false)
+	regularUser := SeedUser(t, db, "regular", "123", "USER", true)
+	tracks := CreateScrobbleContent(t, db)
 
-	scrobbles := factories.CreateScrobbles(t, db, tracks[0].ID, privateUser.ID, 1)
+	scrobbles := CreateScrobbles(t, db, tracks[0].ID, privateUser.ID, 1)
 
 	t.Run("Regular user deleting another user's scrobble", func(t *testing.T) {
 		router := SetupRouter(t, db, &regularUser)
@@ -35,7 +34,5 @@ func TestDeleteScrobble(t *testing.T) {
 		err := db.Where("id = ?", scrobbles[0].ID).First(&s).Error
 		assert.ErrorIs(t, err, gorm.ErrRecordNotFound)
 	})
-
-	t.Cleanup(func() { db.Rollback() })
 
 }

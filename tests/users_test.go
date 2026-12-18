@@ -9,15 +9,14 @@ import (
 
 	"github.com/rangodisco/yhar/api/common"
 	"github.com/rangodisco/yhar/api/handlers"
-	"github.com/rangodisco/yhar/tests/factories"
 	"github.com/stretchr/testify/assert"
 )
 
 func TestGetUser(t *testing.T) {
 	db := SetupDB(t)
 
-	privateUser := factories.SeedUser(t, db, "private", "123", "USER", false)
-	publicUser := factories.SeedUser(t, db, "public", "123", "USER", true)
+	privateUser := SeedUser(t, db, "private", "123", "USER", false)
+	publicUser := SeedUser(t, db, "public", "123", "USER", true)
 
 	t.Run("User getting its own data", func(t *testing.T) {
 		router := SetupRouter(t, db, &privateUser)
@@ -41,6 +40,4 @@ func TestGetUser(t *testing.T) {
 		// Route is yet to be implemented
 		assert.Equal(t, http.StatusNotFound, w.Code)
 	})
-
-	t.Cleanup(func() { db.Rollback() })
 }

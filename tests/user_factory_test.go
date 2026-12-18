@@ -1,4 +1,4 @@
-package factories
+package tests
 
 import (
 	"context"
@@ -13,13 +13,9 @@ import (
 func SeedUser(t *testing.T, db *gorm.DB, name, password string, role models.RoleName, isPublic bool) models.User {
 	t.Helper()
 
-	var roleId int64
-	switch role {
-	case models.RoleAdmin:
-		roleId = 1
-	default:
-		roleId = 2
-	}
+	var roleRecord models.Role
+	err := db.Where("name = ?", role).First(&roleRecord).Error
+	require.NoError(t, err)
 
 	hashed, err := bcrypt.GenerateFromPassword([]byte(password), 14)
 	require.NoError(t, err)
@@ -28,7 +24,7 @@ func SeedUser(t *testing.T, db *gorm.DB, name, password string, role models.Role
 	rawUser := models.User{
 		Username: name,
 		Password: string(hashed),
-		RoleID:   roleId,
+		RoleID:   roleRecord.ID,
 		IsPublic: isPublic,
 	}
 

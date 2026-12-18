@@ -11,17 +11,16 @@ import (
 	"github.com/rangodisco/yhar/api/common"
 	"github.com/rangodisco/yhar/api/dto/request"
 	"github.com/rangodisco/yhar/api/models"
-	"github.com/rangodisco/yhar/tests/factories"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
 func TestPatchAlbum(t *testing.T) {
 	db := SetupDB(t)
-	regularUser := factories.SeedUser(t, db, "regular", "123", models.RoleUser, false)
-	adminUser := factories.SeedUser(t, db, "admin", "123", models.RoleAdmin, false)
+	regularUser := SeedUser(t, db, "regular", "123", models.RoleUser, false)
+	adminUser := SeedUser(t, db, "admin", "123", models.RoleAdmin, false)
 
-	tracks := factories.CreateScrobbleContent(t, db)
+	tracks := CreateScrobbleContent(t, db)
 	body := request.UpdateAlbumInput{Title: new("Updated title")}
 	out, err := json.Marshal(body)
 	require.NoError(t, err)
@@ -55,6 +54,4 @@ func TestPatchAlbum(t *testing.T) {
 
 		assert.Equal(t, "Updated title", result.Data.Title)
 	})
-
-	t.Cleanup(func() { db.Rollback() })
 }

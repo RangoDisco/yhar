@@ -9,7 +9,6 @@ import (
 
 	"github.com/rangodisco/yhar/api/common"
 	"github.com/rangodisco/yhar/api/dto/response"
-	"github.com/rangodisco/yhar/tests/factories"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -19,7 +18,7 @@ import (
 // TestGetTopArtists tests cases when fetching a user's top artists
 func TestGetTopArtists(t *testing.T) {
 	db := SetupDB(t)
-	privateUser, regularUser := factories.GetStatsSeedData(t, db)
+	privateUser, regularUser := GetStatsSeedData(t, db)
 
 	t.Run("Private user accessing their own artist data", func(t *testing.T) {
 		router := SetupRouter(t, db, &privateUser)
@@ -58,14 +57,12 @@ func TestGetTopArtists(t *testing.T) {
 		assert.Len(t, result.Data.Results, 3)
 		assert.Equal(t, *result.Data.Results[0].ScrobbleCount, 3)
 	})
-
-	t.Cleanup(func() { db.Rollback() })
 }
 
 // TestGetTopAlbums tests cases when fetching a user's top albums
 func TestGetTopAlbums(t *testing.T) {
 	db := SetupDB(t)
-	privateUser, regularUser := factories.GetStatsSeedData(t, db)
+	privateUser, regularUser := GetStatsSeedData(t, db)
 
 	t.Run("Private user accessing their own album data", func(t *testing.T) {
 		router := SetupRouter(t, db, &privateUser)
@@ -105,14 +102,12 @@ func TestGetTopAlbums(t *testing.T) {
 		assert.NotNil(t, result.Data.Results[0].Title)
 		assert.Equal(t, *result.Data.Results[0].ScrobbleCount, 3)
 	})
-
-	t.Cleanup(func() { db.Rollback() })
 }
 
 // TestGetTopTracks tests cases when fetching a user's top tracks
 func TestGetTopTracks(t *testing.T) {
 	db := SetupDB(t)
-	privateUser, regularUser := factories.GetStatsSeedData(t, db)
+	privateUser, regularUser := GetStatsSeedData(t, db)
 
 	t.Run("Private user accessing their own track data", func(t *testing.T) {
 		router := SetupRouter(t, db, &privateUser)
@@ -158,14 +153,12 @@ func TestGetTopTracks(t *testing.T) {
 		assert.NotNil(t, result.Data.Results[0].Artists[0].Name)
 		assert.Equal(t, 1, *result.Data.Results[0].ScrobbleCount)
 	})
-
-	t.Cleanup(func() { db.Rollback() })
 }
 
 // TestGetHistory tests cases when fetching a user's listening history
 func TestGetHistory(t *testing.T) {
 	db := SetupDB(t)
-	privateUser, regularUser := factories.GetStatsSeedData(t, db)
+	privateUser, regularUser := GetStatsSeedData(t, db)
 
 	t.Run("Private user accessing their own history", func(t *testing.T) {
 		router := SetupRouter(t, db, &privateUser)
@@ -212,6 +205,4 @@ func TestGetHistory(t *testing.T) {
 		assert.NotNil(t, result.Data.Results[0].Track.Artists[0].Name)
 		assert.NotNil(t, result.Data.Results[0].ScrobbledAt)
 	})
-
-	t.Cleanup(func() { db.Rollback() })
 }

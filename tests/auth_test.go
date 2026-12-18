@@ -13,14 +13,13 @@ import (
 	"github.com/rangodisco/yhar/api/common"
 	"github.com/rangodisco/yhar/api/dto/request"
 	"github.com/rangodisco/yhar/api/handlers"
-	"github.com/rangodisco/yhar/tests/factories"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
 func TestLogin(t *testing.T) {
 	db := SetupDB(t)
-	_ = factories.SeedUser(t, db, "regularUser", "123", "USER", false)
+	_ = SeedUser(t, db, "regularUser", "123", "USER", false)
 
 	t.Run("Login with correct credentials", func(t *testing.T) {
 		body := request.LoginRequest{Username: "regularUser", Password: "123"}
@@ -52,13 +51,11 @@ func TestLogin(t *testing.T) {
 		w := doRequest(t, router, http.MethodPost, "/api/auth/login", bytesBody)
 		assert.Equal(t, http.StatusUnauthorized, w.Code)
 	})
-
-	t.Cleanup(func() { db.Rollback() })
 }
 
 func TestRefresh(t *testing.T) {
 	db := SetupDB(t)
-	regularUser := factories.SeedUser(t, db, "regularUser", "123", "USER", false)
+	regularUser := SeedUser(t, db, "regularUser", "123", "USER", false)
 
 	refreshToken := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
 		"id":       regularUser.ID,
@@ -100,6 +97,4 @@ func TestRefresh(t *testing.T) {
 		w := doRequest(t, router, http.MethodPost, "/api/auth/refresh", bytesBody)
 		assert.Equal(t, http.StatusInternalServerError, w.Code)
 	})
-
-	t.Cleanup(func() { db.Rollback() })
 }

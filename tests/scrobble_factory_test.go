@@ -1,4 +1,4 @@
-package factories
+package tests
 
 import (
 	"testing"

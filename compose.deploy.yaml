@@ -34,7 +34,7 @@ services:
       - SUBSONIC_PASSWORD=${SUBSONIC_PASSWORD:-}
       - SENTRY_DSN=${SENTRY_DSN:-}
     volumes:
-      - ./images:/images
+      - ./images:/app/images
     networks:
       - yhar_network
     depends_on:

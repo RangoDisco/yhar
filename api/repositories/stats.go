@@ -50,7 +50,7 @@ func (r *StatsRepository) FindTopArtistsForUser(ctx context.Context, params *Sta
 		query = query.Where("ar.id = ?", params.TargetID)
 	}
 
-	err := query.Select("COUNT(DISTINCT ar.id)").Scan(&totalCount).Error
+	err := query.Select("COUNT(DISTINCT ar.id)").Count(&totalCount).Error
 	if err != nil {
 		return nil, 0, fmt.Errorf("unable to count top artists: %w", err)
 	}
@@ -83,7 +83,7 @@ func (r *StatsRepository) FindTopAlbumsForUser(ctx context.Context, params *Stat
 		query = query.Where("al.id = ? ", params.TargetID)
 	}
 
-	err := query.Select("COUNT(DISTINCT al.id)").Scan(&totalCount).Error
+	err := query.Select("COUNT(DISTINCT al.id)").Count(&totalCount).Error
 	if err != nil {
 		return nil, 0, fmt.Errorf("unable to count top albums: %w", err)
 	}
@@ -125,7 +125,7 @@ func (r *StatsRepository) FindTopTracksForUser(ctx context.Context, params *Stat
 		query = query.Where("tr.id = ?", params.TargetID)
 	}
 
-	err := query.Select("COUNT(DISTINCT tr.id)").Scan(&totalCount).Error
+	err := query.Select("COUNT(DISTINCT tr.id)").Count(&totalCount).Error
 	if err != nil {
 		return nil, 0, fmt.Errorf("unable to count top tracks: %w", err)
 	}
@@ -162,7 +162,7 @@ func (r *StatsRepository) FindByUserID(ctx context.Context, params *StatsQueryPa
 		query = query.Where("EXISTS (SELECT 1 FROM track_artists ta WHERE ta.track_id = scrobbles.track_id AND ta.artist_id = ?)", params.TargetID)
 	}
 
-	err := query.Select("COUNT(DISTINCT scrobbles.id)").Scan(&totalCount).Error
+	err := query.Select("COUNT(DISTINCT scrobbles.id)").Count(&totalCount).Error
 	if err != nil {
 		return nil, 0, fmt.Errorf("unable to count scrobbles: %w", err)
 	}

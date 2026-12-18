@@ -8,10 +8,11 @@ import (
 type AlbumType string
 
 const (
-	ALBUM       AlbumType = "ALBUM"
-	EP          AlbumType = "EP"
-	SINGLE      AlbumType = "SINGLE"
-	COMPILATION AlbumType = "COMPILATION"
+	AlbumTypeAlbum       AlbumType = "ALBUM"
+	AlbumTypeEP          AlbumType = "EP"
+	AlbumTypeSingle      AlbumType = "SINGLE"
+	AlbumTypeCompilation AlbumType = "COMPILATION"
+	AlbumTypeUnknown     AlbumType = "UNKNOWN"
 )
 
 func (at *AlbumType) Scan(value interface{}) error {

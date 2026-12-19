@@ -58,22 +58,4 @@
 		url={resolve(`users/${page.params.userID}/history?tracks=${data.track.id}`)}
 		parentType="albums"
 	/>
-	<!--	<div class="flex flex-col gap-8">-->
-	<!--		&lt;!&ndash;TOP TRACKS&ndash;&gt;-->
-	<!--		<ContentListWrapper title="Top tracks">-->
-	<!--			<div class="flex flex-col gap-4">-->
-	<!--				{#each data.tracks.results as track, i (track.id)}-->
-	<!--					<ContentListItem-->
-	<!--						index={i + 1}-->
-	<!--						title={track.title}-->
-	<!--						pictureUrl={track.picture_url}-->
-	<!--						scrobbleCount={track.scrobble_count}-->
-	<!--						parentType="artists"-->
-	<!--						parents={track.artists}-->
-	<!--						contentType="tracks"-->
-	<!--					/>-->
-	<!--				{/each}-->
-	<!--			</div>-->
-	<!--		</ContentListWrapper>-->
-	<!--	</div>-->
 </main>

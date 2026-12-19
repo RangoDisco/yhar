@@ -17,7 +17,9 @@ var testDB *gorm.DB
 
 func TestMain(m *testing.M) {
 	dsn := os.Getenv("TEST_DSN")
-	db, err := gorm.Open(postgres.Open(dsn))
+	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{
+		TranslateError: true,
+	})
 	if err != nil {
 		log.Fatalf("open test database: %v", err)
 	}

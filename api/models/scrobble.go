@@ -38,9 +38,9 @@ type Scrobble struct {
 	Timestamps
 	ID          int64          `json:"id" gorm:"primary_key;autoIncrement"`
 	Origin      ScrobbleOrigin `json:"origin" gorm:"type:varchar(20);not null"`
-	TrackID     int64          `gorm:"index"`
+	TrackID     int64          `gorm:"index;uniqueIndex:idx_scrobble_dedup,priority:2,where:deleted_at IS NULL"`
 	Track       Track          `json:"track" gorm:"foreignKey:TrackID;references:ID;"`
-	UserID      int64          `gorm:"index"`
+	UserID      int64          `gorm:"index;uniqueIndex:idx_scrobble_dedup,priority:1,where:deleted_at IS NULL"`
 	User        User           `json:"user" gorm:"foreignKey:UserID;references:ID;"`
-	ScrobbledAt time.Time      `json:"scrobbled_at" gorm:"not null;index"`
+	ScrobbledAt time.Time      `json:"scrobbled_at" gorm:"not null;index;uniqueIndex:idx_scrobble_dedup,priority:3,where:deleted_at IS NULL"`
 }

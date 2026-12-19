@@ -68,8 +68,8 @@ func (r *BaseRepository[T]) FindBy(ctx context.Context, filters []QueryFilter, p
 	return res, err
 }
 
-func (r *BaseRepository[T]) Update(ctx context.Context, id int64, fields map[string]interface{}) error {
-	_, err := gorm.G[map[string]interface{}](r.Db).Table(r.Table).Where("id = ?", id).Updates(ctx, fields)
+func (r *BaseRepository[T]) Update(ctx context.Context, id int64, fields map[string]any) error {
+	_, err := gorm.G[map[string]any](r.Db).Table(r.Table).Where("id = ?", id).Updates(ctx, fields)
 	return err
 }
 

@@ -118,7 +118,7 @@ func (s *AuthService) HandleUserLogin(ctx context.Context, request request.Login
 
 // ParseToken parses the given tokenString with
 func ParseToken(tokenString string, secret string) (*jwt.Token, error) {
-	token, err := jwt.Parse(tokenString, func(token *jwt.Token) (interface{}, error) {
+	token, err := jwt.Parse(tokenString, func(token *jwt.Token) (any, error) {
 		return []byte(secret), nil
 	})
 

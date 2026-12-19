@@ -67,7 +67,7 @@ func (s *SessionService) GetOrCreateSession(ctx context.Context, entry response.
 // HandleCompletedSession updates the session timestamp fields and trigger a scrobble creation
 func (s *SessionService) HandleCompletedSession(ctx context.Context, session *models.Session, entry *UnifiedScrobbleEntry) error {
 	now := time.Now()
-	updates := map[string]interface{}{"completed_at": &now, "last_seen_at": now}
+	updates := map[string]any{"completed_at": &now, "last_seen_at": now}
 
 	_, err := s.scrobble.HandleNewScrobble(ctx, entry)
 	if err != nil {

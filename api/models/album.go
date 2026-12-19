@@ -15,7 +15,7 @@ const (
 	AlbumTypeUnknown     AlbumType = "UNKNOWN"
 )
 
-func (at *AlbumType) Scan(value interface{}) error {
+func (at *AlbumType) Scan(value any) error {
 	if value == nil {
 		*at = ""
 		return nil

@@ -12,7 +12,7 @@ const (
 	UserLocal    = "LOCAL"
 )
 
-func (uo *UserOrigin) Scan(value interface{}) error {
+func (uo *UserOrigin) Scan(value any) error {
 	if value == nil {
 		*uo = ""
 		return nil

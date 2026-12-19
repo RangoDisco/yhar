@@ -13,7 +13,6 @@ import (
 type Repositories struct {
 	Album     *repositories.AlbumRepository
 	Artist    *repositories.ArtistRepository
-	Genre     *repositories.GenreRepository
 	Image     *repositories.ImageRepository
 	Parameter *repositories.ParameterRepository
 	Role      *repositories.RoleRepository
@@ -66,7 +65,6 @@ func AutoWire(db *gorm.DB, env *Env) (*Repositories, *Services, *Handlers, *Poll
 		Scrobble:  repositories.NewScrobbleRepository(db),
 		Album:     repositories.NewAlbumRepository(db),
 		Artist:    repositories.NewArtistRepository(db),
-		Genre:     repositories.NewGenreRepository(db),
 		Image:     repositories.NewImageRepository(db),
 		Parameter: repositories.NewParameterRepository(db),
 		User:      repositories.NewUserRepository(db),

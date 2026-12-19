@@ -5,6 +5,5 @@ import (
 )
 
 type Importer interface {
-	Name() string
 	Import(ctx context.Context) error
 }

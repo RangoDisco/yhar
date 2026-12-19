@@ -9,7 +9,6 @@ func SetupSchema(db *gorm.DB) error {
 	err := db.AutoMigrate(
 		&models.Album{},
 		&models.Artist{},
-		&models.Genre{},
 		&models.Image{},
 		&models.Scrobble{},
 		&models.Track{},

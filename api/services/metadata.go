@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/rangodisco/yhar/api/models"
+	"github.com/rangodisco/yhar/api/dto"
 	"github.com/rangodisco/yhar/api/providers"
 )
 
@@ -26,23 +26,15 @@ func NewMetadataService(
 }
 
 // GetInfoByScrobble fetches metadata from multiple providers and formats it into a standardized providers.InfoResponse
-func (s *MetadataService) GetInfoByScrobble(ctx context.Context, MBID *string, title, artist, album, duration string) (*providers.InfoResponse, error) {
-	if MBID == nil && title == "" {
+func (s *MetadataService) GetInfoByScrobble(ctx context.Context, entry *dto.UnifiedScrobbleEntry) (*providers.InfoResponse, error) {
+	if entry.MusicBrainzID == nil && entry.Title == "" {
 		return nil, fmt.Errorf("%w: at least one MBID or title is required", ErrInvalidScrobble)
 	}
 
-	data := &providers.ScrobbleData{
-		Title:    title,
-		MBID:     MBID,
-		Album:    album,
-		Artist:   artist,
-		Duration: duration,
-	}
-
-	info, err := s.enrichMetadata(ctx, data)
+	info, err := s.enrichMetadata(ctx, entry)
 	if err != nil {
 		// Still create manual track infos for tracks without metadata (unreleased, custom songs, etc.)
-		manualInfos, manualErr := s.buildManualProviderInfos(data)
+		manualInfos, manualErr := s.buildManualProviderInfos(entry)
 		if manualErr != nil {
 			return nil, err
 		}
@@ -52,7 +44,7 @@ func (s *MetadataService) GetInfoByScrobble(ctx context.Context, MBID *string, t
 	return info, nil
 }
 
-func (s *MetadataService) enrichMetadata(ctx context.Context, infos *providers.ScrobbleData) (*providers.InfoResponse, error) {
+func (s *MetadataService) enrichMetadata(ctx context.Context, infos *dto.UnifiedScrobbleEntry) (*providers.InfoResponse, error) {
 	var trackInfo *providers.TrackMetadata
 	var errs []error
 
@@ -89,25 +81,33 @@ func (s *MetadataService) enrichMetadata(ctx context.Context, infos *providers.S
 	}, nil
 }
 
-func (s *MetadataService) buildManualProviderInfos(infos *providers.ScrobbleData) (*providers.InfoResponse, error) {
+func (s *MetadataService) buildManualProviderInfos(infos *dto.UnifiedScrobbleEntry) (*providers.InfoResponse, error) {
 	duration, err := time.ParseDuration(fmt.Sprintf("%ss", infos.Duration))
 	if err != nil {
 		return nil, err
 	}
-	artists := []providers.ArtistMetadata{{Name: infos.Artist, SortName: infos.Artist, ImageUrl: "", Genres: make([]string, 0), MBID: nil}}
+
+	var albumTitle string
+	if infos.Album == "" {
+		albumTitle = infos.Title
+	} else {
+		albumTitle = infos.Album
+	}
+
+	artists := []providers.ArtistMetadata{{Name: infos.Artist, SortName: infos.Artist, ImageUrl: "", MBID: nil}}
 	return &providers.InfoResponse{
 		Track: providers.TrackMetadata{
 			Title:   infos.Title,
 			Artists: artists,
 			Album: providers.AlbumMetadata{
-				Title:     infos.Album,
+				Title:     albumTitle,
 				MBID:      nil,
 				Artists:   artists,
-				AlbumType: string(models.AlbumTypeAlbum),
+				AlbumType: "",
 			},
 			Duration: duration,
 			ISRC:     "",
-			MBID:     infos.MBID,
+			MBID:     infos.MusicBrainzID,
 		},
 	}, nil
 }

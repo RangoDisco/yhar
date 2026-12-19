@@ -10,10 +10,21 @@ jobs:
     permissions:
       contents: write
     steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Prepare release assets
+        run: |
+          cp compose.deploy.yaml docker-compose.yml
+          cp .env.example .env
+
       - name: Create release
         uses: softprops/action-gh-release@v3
         with:
           generate_release_notes: true
+          files: |
+            docker-compose.yml
+            .env
 
   publish-packages:
     runs-on: ubuntu-latest
@@ -52,3 +63,12 @@ jobs:
           tags: |
             ghcr.io/rangodisco/yhar-web:${{github.ref_name}}
             ghcr.io/rangodisco/yhar-web:latest
+
+      - name: Build & create Caddy package
+        uses: docker/build-push-action@v6
+        with:
+          context: ./caddy
+          push: true
+          tags: |
+            ghcr.io/rangodisco/yhar-caddy:${{github.ref_name}}
+            ghcr.io/rangodisco/yhar-caddy:latest

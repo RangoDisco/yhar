@@ -13,6 +13,7 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/rangodisco/yhar/api/dto"
 	"github.com/rangodisco/yhar/api/dto/response"
 	"github.com/rangodisco/yhar/api/models"
 	"github.com/rangodisco/yhar/api/repositories"
@@ -147,10 +148,7 @@ func (p *SubsonicPoller) handleEntry(ctx context.Context, entry response.Entry) 
 	}
 
 	if p.isCompleted(session) {
-		scrobble, err := p.parseToUnifiedScrobble(entry)
-		if err != nil {
-			return fmt.Errorf("unable to parse into unified scrobble: %w", err)
-		}
+		scrobble := p.parseToUnifiedScrobble(entry)
 		err = p.sessionService.HandleCompletedSession(ctx, session, scrobble)
 		if err != nil {
 			return fmt.Errorf("unable to complete session for entry: %s : %w", entry.Title, err)
@@ -167,8 +165,8 @@ func (p *SubsonicPoller) handleEntry(ctx context.Context, entry response.Entry) 
 	return nil
 }
 
-func (p *SubsonicPoller) parseToUnifiedScrobble(entry response.Entry) (*services.UnifiedScrobbleEntry, error) {
-	return &services.UnifiedScrobbleEntry{
+func (p *SubsonicPoller) parseToUnifiedScrobble(entry response.Entry) *dto.UnifiedScrobbleEntry {
+	return &dto.UnifiedScrobbleEntry{
 		Username:      entry.Username,
 		Title:         entry.Title,
 		MusicBrainzID: entry.MusicBrainzID,
@@ -176,8 +174,7 @@ func (p *SubsonicPoller) parseToUnifiedScrobble(entry response.Entry) (*services
 		Artist:        entry.Artist,
 		Duration:      entry.Duration,
 		Origin:        models.ScrobbleOriginSubsonic,
-	}, nil
-
+	}
 }
 
 func (p *SubsonicPoller) generateSalt() string {

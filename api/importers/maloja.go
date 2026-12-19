@@ -9,6 +9,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/rangodisco/yhar/api/dto"
 	"github.com/rangodisco/yhar/api/models"
 	"github.com/rangodisco/yhar/api/services"
 	"golang.org/x/sync/semaphore"
@@ -112,12 +113,12 @@ func (i *MalojaImporter) importScrobble(ctx context.Context, scrobble malojaScro
 	return nil
 }
 
-func (i *MalojaImporter) parseToUnifiedScrobble(ctx context.Context, scrobble malojaScrobble) (*services.UnifiedScrobbleEntry, error) {
+func (i *MalojaImporter) parseToUnifiedScrobble(ctx context.Context, scrobble malojaScrobble) (*dto.UnifiedScrobbleEntry, error) {
 	if len(scrobble.Track.Artists) == 0 {
 		return nil, fmt.Errorf("no artist linked to scrobble: %q", scrobble.Track.Title)
 	}
 
-	return &services.UnifiedScrobbleEntry{
+	return &dto.UnifiedScrobbleEntry{
 		Title:      scrobble.Track.Title,
 		ListenedAt: time.Unix(scrobble.Time, 0),
 		Artist:     scrobble.Track.Artists[0],

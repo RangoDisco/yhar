@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"net/url"
 	"strings"
+
+	"github.com/rangodisco/yhar/api/dto"
 )
 
 type DeezerProvider struct {
@@ -43,7 +45,7 @@ func (d *DeezerProvider) Name() string {
 	return d.name
 }
 
-func (d *DeezerProvider) GetTrackByInfos(ctx context.Context, infos ScrobbleData) (*TrackMetadata, error) {
+func (d *DeezerProvider) GetTrackByInfos(ctx context.Context, infos dto.UnifiedScrobbleEntry) (*TrackMetadata, error) {
 
 	return nil, fmt.Errorf("method is not implemented")
 }

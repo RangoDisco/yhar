@@ -6,7 +6,8 @@ import (
 	"strconv"
 
 	"github.com/gin-gonic/gin"
-	common "github.com/rangodisco/yhar/api/common"
+	"github.com/rangodisco/yhar/api/common"
+	"github.com/rangodisco/yhar/api/dto"
 	"github.com/rangodisco/yhar/api/pollers"
 	"github.com/rangodisco/yhar/api/services"
 	"gorm.io/gorm"
@@ -37,7 +38,7 @@ func (h *ScrobbleHandler) ManualNowPlayingPoll(c *gin.Context) {
 }
 
 func (h *ScrobbleHandler) Create(c *gin.Context) {
-	var entry services.UnifiedScrobbleEntry
+	var entry dto.UnifiedScrobbleEntry
 
 	err := c.ShouldBindBodyWithJSON(&entry)
 	if err != nil {

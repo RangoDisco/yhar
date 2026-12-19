@@ -11,6 +11,7 @@ import (
 
 	"github.com/rangodisco/yhar/api/common"
 	"github.com/rangodisco/yhar/api/consts"
+	"github.com/rangodisco/yhar/api/dto"
 	"golang.org/x/time/rate"
 )
 
@@ -93,8 +94,8 @@ func (p *MusicBrainzProvider) Name() string {
 	return p.name
 }
 
-func (p *MusicBrainzProvider) GetTrackByInfos(ctx context.Context, data ScrobbleData) (*TrackMetadata, error) {
-	if data.MBID == nil && data.Title == "" {
+func (p *MusicBrainzProvider) GetTrackByInfos(ctx context.Context, data dto.UnifiedScrobbleEntry) (*TrackMetadata, error) {
+	if data.MusicBrainzID == nil && data.Title == "" {
 		return nil, errors.New("no MBID nor title was provided")
 	}
 
@@ -102,8 +103,8 @@ func (p *MusicBrainzProvider) GetTrackByInfos(ctx context.Context, data Scrobble
 	var err error
 
 	// If MBID is provided, use it
-	if data.MBID != nil {
-		rec, err = p.getTrackByMBID(ctx, data.MBID)
+	if data.MusicBrainzID != nil {
+		rec, err = p.getTrackByMBID(ctx, data.MusicBrainzID)
 	} else {
 		// Otherwise, search by title and artist
 		rec, err = p.searchTrack(ctx, data.Title, data.Artist, data.Album)
@@ -215,7 +216,7 @@ func (p *MusicBrainzProvider) convertRecordingToTrack(ctx context.Context, rec *
 	return track
 }
 
-// convertRecordingToAlbum converts MusicBrainz's release response to a standardized AlbumMetadata Provider response
+// convertReleaseToAlbum converts MusicBrainz's release response to a standardized AlbumMetadata Provider response
 func (p *MusicBrainzProvider) convertReleaseToAlbum(ctx context.Context, releaseDetails *releaseWithDetails) *AlbumMetadata {
 	album := &AlbumMetadata{
 		Title:     releaseDetails.Title,

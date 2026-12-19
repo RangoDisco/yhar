@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"strings"
 
 	"github.com/rangodisco/yhar/api/dto/request"
 	"github.com/rangodisco/yhar/api/models"
@@ -41,12 +40,10 @@ func (s *AlbumService) GetOrCreateAlbum(ctx context.Context, info providers.Albu
 		return existingAlbum, nil
 	}
 
-	at := s.parseAlbumType(info.AlbumType)
-
 	model := &models.Album{
 		Title:         info.Title,
 		Artists:       artists,
-		Type:          at,
+		Type:          models.ParseAlbumType(info.AlbumType),
 		MusicBrainzID: info.MBID,
 	}
 
@@ -96,21 +93,4 @@ func (s *AlbumService) Update(ctx context.Context, a *models.Album, input reques
 	}
 
 	return updated, nil
-}
-
-func (s *AlbumService) parseAlbumType(at string) models.AlbumType {
-	m := map[models.AlbumType]struct{}{
-		models.AlbumTypeAlbum:       {},
-		models.AlbumTypeEP:          {},
-		models.AlbumTypeSingle:      {},
-		models.AlbumTypeCompilation: {},
-	}
-	albumType := models.AlbumType(strings.ToUpper(at))
-
-	_, ok := m[albumType]
-	if !ok {
-		return models.AlbumTypeUnknown
-	}
-
-	return albumType
 }

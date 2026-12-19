@@ -29,7 +29,6 @@ type Services struct {
 	Album         *services.AlbumService
 	Artist        *services.ArtistService
 	Auth          *services.AuthService
-	Genre         *services.GenreService
 	Image         *services.ImageService
 	Metadata      *services.MetadataService
 	Parameter     *services.ParameterService
@@ -84,10 +83,9 @@ func AutoWire(db *gorm.DB, env *Env) (*Repositories, *Services, *Handlers, *Poll
 	}
 
 	imageService := services.NewImageService(repos.Image)
-	genreService := services.NewGenreService(repos.Genre)
 	authService := services.NewAuthService(repos.User, repos.Role, env.JWTSecret, env.RefreshSecret)
 	albumService := services.NewAlbumService(repos.Album, imageService)
-	artistService := services.NewArtistService(repos.Artist, imageService, genreService)
+	artistService := services.NewArtistService(repos.Artist, imageService)
 	metaService := services.NewMetadataService(pvds)
 	trackService := services.NewTrackService(repos.Track)
 	userService := services.NewUserService(repos.User, repos.Role)
@@ -101,7 +99,6 @@ func AutoWire(db *gorm.DB, env *Env) (*Repositories, *Services, *Handlers, *Poll
 		Album:         albumService,
 		Artist:        artistService,
 		Auth:          authService,
-		Genre:         genreService,
 		Image:         imageService,
 		Metadata:      metaService,
 		Parameter:     paramService,

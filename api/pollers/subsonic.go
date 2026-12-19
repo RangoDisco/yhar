@@ -20,7 +20,6 @@ import (
 )
 
 type SubsonicPoller struct {
-	name           string
 	baseUrl        string
 	username       string
 	password       string
@@ -37,17 +36,12 @@ const maxPollResponseBytes = 1 << 20
 
 func NewSubsonicPoller(sessionService *services.SessionService, sessionRepo *repositories.SessionRepository, baseUrl, username, password string) PlayerPoller {
 	return &SubsonicPoller{
-		name:           "subsonic",
 		baseUrl:        baseUrl,
 		username:       username,
 		sessionService: sessionService,
 		password:       password,
 		sessionRepo:    sessionRepo,
 	}
-}
-
-func (p *SubsonicPoller) Name() string {
-	return p.name
 }
 
 func (p *SubsonicPoller) Start(ctx context.Context) {

@@ -15,7 +15,6 @@ import (
 )
 
 type MalojaImporter struct {
-	name            string
 	path            string
 	scrobbleService *services.ScrobbleService
 }
@@ -41,17 +40,12 @@ type malojaAlbum struct {
 
 func NewMalojaImporter(scrobbleService *services.ScrobbleService) Importer {
 	return &MalojaImporter{
-		name:            "Maloja",
 		path:            "import/maloja",
 		scrobbleService: scrobbleService,
 	}
 }
 
 var maxConcurrentImports = 20
-
-func (i *MalojaImporter) Name() string {
-	return i.name
-}
 
 func (i *MalojaImporter) Import(ctx context.Context) error {
 	file, err := os.ReadFile(fmt.Sprintf("%s/%s", i.path, "maloja_export.json"))

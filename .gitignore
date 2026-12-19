@@ -58,3 +58,4 @@ logs
 !.env.example
 
 /images/
+tmp

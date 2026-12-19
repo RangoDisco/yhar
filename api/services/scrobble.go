@@ -4,8 +4,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"time"
 
+	"github.com/rangodisco/yhar/api/dto"
 	"github.com/rangodisco/yhar/api/dto/request"
 	"github.com/rangodisco/yhar/api/models"
 	"github.com/rangodisco/yhar/api/providers"
@@ -40,19 +40,8 @@ func NewScrobbleService(
 	}
 }
 
-type UnifiedScrobbleEntry struct {
-	Username      string                `json:"username"`
-	Title         string                `json:"title"`
-	Artist        string                `json:"artist"`
-	Album         string                `json:"album"`
-	MusicBrainzID *string               `json:"musicbrainz_id"`
-	ListenedAt    time.Time             `json:"listened_at"`
-	Duration      string                `json:"duration"`
-	Origin        models.ScrobbleOrigin `json:"origin"`
-}
-
 // HandleNewScrobble takes a subsonic getNowPlaying entry, fetches/creates associated content and persists a new Scrobble
-func (s *ScrobbleService) HandleNewScrobble(ctx context.Context, entry *UnifiedScrobbleEntry) (*models.Scrobble, error) {
+func (s *ScrobbleService) HandleNewScrobble(ctx context.Context, entry *dto.UnifiedScrobbleEntry) (*models.Scrobble, error) {
 	// TODO: validate entry
 	// err := validateEntry(&entry)
 
@@ -62,24 +51,10 @@ func (s *ScrobbleService) HandleNewScrobble(ctx context.Context, entry *UnifiedS
 		return nil, err
 	}
 
-	var t *models.Track
-
 	// See if track already exists in database
-	t, err = s.getOrCreateTrack(ctx, entry)
+	t, err := s.getOrCreateTrack(ctx, entry)
 	if err != nil {
 		return nil, err
-	}
-
-	var listenedAt time.Time
-	if !entry.ListenedAt.IsZero() {
-		listenedAt = entry.ListenedAt
-	} else {
-		listenedAt = time.Now()
-	}
-
-	// Prevent empty values in db
-	if entry.Origin == "" {
-		entry.Origin = models.ScrobbleOriginUnknown
 	}
 
 	// Create and persist new scrobble
@@ -88,7 +63,7 @@ func (s *ScrobbleService) HandleNewScrobble(ctx context.Context, entry *UnifiedS
 		Track:       *t,
 		TrackID:     t.ID,
 		UserID:      user.ID,
-		ScrobbledAt: listenedAt,
+		ScrobbledAt: entry.ListenedAt,
 	}
 
 	err = s.repo.Persist(ctx, scrobble)
@@ -98,6 +73,7 @@ func (s *ScrobbleService) HandleNewScrobble(ctx context.Context, entry *UnifiedS
 		}
 		return nil, err
 	}
+
 	return scrobble, nil
 }
 
@@ -120,7 +96,7 @@ func (s *ScrobbleService) Delete(ctx context.Context, scrobble *models.Scrobble)
 }
 
 // getOrCreateTrack finds or create all content (track, album, artists) related to the scrobble
-func (s *ScrobbleService) getOrCreateTrack(ctx context.Context, entry *UnifiedScrobbleEntry) (*models.Track, error) {
+func (s *ScrobbleService) getOrCreateTrack(ctx context.Context, entry *dto.UnifiedScrobbleEntry) (*models.Track, error) {
 	// First, try to find existing track
 	existingTrack, err := s.track.GetByScrobbleInfo(ctx, entry.Title, entry.Artist, entry.MusicBrainzID)
 
@@ -129,7 +105,7 @@ func (s *ScrobbleService) getOrCreateTrack(ctx context.Context, entry *UnifiedSc
 		return existingTrack, nil
 	}
 
-	metadata, err := s.metadata.GetInfoByScrobble(ctx, entry.MusicBrainzID, entry.Title, entry.Artist, entry.Album, entry.Duration)
+	metadata, err := s.metadata.GetInfoByScrobble(ctx, entry)
 	if err != nil {
 		return nil, err
 	}

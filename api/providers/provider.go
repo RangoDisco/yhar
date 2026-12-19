@@ -10,17 +10,9 @@ import (
 	"net/url"
 	"time"
 
+	"github.com/rangodisco/yhar/api/dto"
 	"golang.org/x/time/rate"
 )
-
-// ScrobbleData is the data received from scrobble services
-type ScrobbleData struct {
-	Title    string  `json:"title"`
-	Album    string  `json:"album"`
-	Artist   string  `json:"artist"`
-	MBID     *string `json:"mbid"`
-	Duration string  `json:"duration"`
-}
 
 type InfoResponse struct {
 	Track TrackMetadata `json:"track"`
@@ -36,11 +28,10 @@ type TrackMetadata struct {
 }
 
 type ArtistMetadata struct {
-	Name     string   `json:"name"`
-	SortName string   `json:"sort_name"`
-	ImageUrl string   `json:"image_url"`
-	Genres   []string `json:"genres"`
-	MBID     *string  `json:"mbid"`
+	Name     string  `json:"name"`
+	SortName string  `json:"sortName"`
+	ImageUrl string  `json:"imageUrl"`
+	MBID     *string `json:"mbid"`
 }
 
 type AlbumMetadata struct {
@@ -56,7 +47,7 @@ var httpClient = &http.Client{Timeout: 10 * time.Second}
 type MetadataProvider interface {
 	Name() string
 	// GetTrackByInfos fetches a track from the scrobble data
-	GetTrackByInfos(ctx context.Context, infos ScrobbleData) (*TrackMetadata, error)
+	GetTrackByInfos(ctx context.Context, infos dto.UnifiedScrobbleEntry) (*TrackMetadata, error)
 
 	// GetArtistImage fetches an artist's image URL (not all providers support it)
 	GetArtistImage(ctx context.Context, mbid, name string) (string, error)

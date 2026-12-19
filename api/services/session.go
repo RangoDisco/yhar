@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/rangodisco/yhar/api/dto"
 	"github.com/rangodisco/yhar/api/dto/response"
 	"github.com/rangodisco/yhar/api/models"
 	"github.com/rangodisco/yhar/api/repositories"
@@ -65,7 +66,7 @@ func (s *SessionService) GetOrCreateSession(ctx context.Context, entry response.
 }
 
 // HandleCompletedSession updates the session timestamp fields and trigger a scrobble creation
-func (s *SessionService) HandleCompletedSession(ctx context.Context, session *models.Session, entry *UnifiedScrobbleEntry) error {
+func (s *SessionService) HandleCompletedSession(ctx context.Context, session *models.Session, entry *dto.UnifiedScrobbleEntry) error {
 	now := time.Now()
 	updates := map[string]any{"completed_at": &now, "last_seen_at": now}
 

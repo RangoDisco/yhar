@@ -4,7 +4,7 @@ import { jwtDecode } from 'jwt-decode';
 import type { TokenUser } from '#lib/types/auth.ts';
 
 export const handle = (async ({ event, resolve }) => {
-	let user: TokenUser | null = null;
+	let user: TokenUser;
 	const token = event.cookies?.get('access_token');
 
 	if (token !== undefined) {
@@ -14,13 +14,6 @@ export const handle = (async ({ event, resolve }) => {
 		}
 
 		event.locals.user = user;
-	}
-
-	if (event?.route?.id?.includes('/(protected)/') && !user) {
-		throw error(401, 'requires authentication');
-	}
-	if (event?.route?.id?.includes('/(proctectedAdmin)/') && user?.role !== 'ADMIN') {
-		throw error(401, 'requires admin');
 	}
 
 	return resolve(event);

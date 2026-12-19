@@ -61,11 +61,9 @@ services:
     restart: unless-stopped
 
   caddy:
-    image: caddy:2-alpine
+    image: ghcr.io/rangodisco/yhar-caddy:latest
     ports:
       - "4456:4456"
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
     networks:
       - yhar_network
     depends_on:

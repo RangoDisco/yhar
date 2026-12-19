@@ -163,7 +163,7 @@ func (p *SubsonicPoller) handleEntry(ctx context.Context, entry response.Entry) 
 		}
 	} else {
 		session.LastSeenAt = time.Now()
-		updates := map[string]interface{}{"last_seen_at": time.Now()}
+		updates := map[string]any{"last_seen_at": time.Now()}
 		err := p.sessionRepo.Update(ctx, session.ID, updates)
 		if err != nil {
 			return fmt.Errorf("unable to update session for entry: %s : %w", entry.Title, err)

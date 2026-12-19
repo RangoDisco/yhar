@@ -11,7 +11,7 @@ const (
 	ParameterSetupCompleted ParameterKey = "SETUP_COMPLETED"
 )
 
-func (pk *ParameterKey) Scan(value interface{}) error {
+func (pk *ParameterKey) Scan(value any) error {
 	if value == nil {
 		*pk = ""
 		return nil

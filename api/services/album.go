@@ -75,7 +75,7 @@ func (s *AlbumService) GetByID(ctx context.Context, id int64) (*models.Album, er
 
 // Update partially updates a models.Album with given dto.UpdateAlbumInput
 func (s *AlbumService) Update(ctx context.Context, a *models.Album, input request.UpdateAlbumInput) (*models.Album, error) {
-	updates := make(map[string]interface{})
+	updates := make(map[string]any)
 
 	if input.Title != nil {
 		updates["title"] = *input.Title

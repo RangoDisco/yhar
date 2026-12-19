@@ -18,6 +18,6 @@ type Repository[T any] interface {
 	FindOneByID(ctx context.Context, id int64, preloads ...string) (*T, error)
 	FindOneBy(ctx context.Context, filters []QueryFilter, preloads ...string) (*T, error)
 	FindBy(ctx context.Context, filters []QueryFilter, preloads ...string) ([]T, error)
-	Update(ctx context.Context, id int64, fields map[string]interface{}) error
+	Update(ctx context.Context, id int64, fields map[string]any) error
 	Delete(ctx context.Context, id int64) error
 }

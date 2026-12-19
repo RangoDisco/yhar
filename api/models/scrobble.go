@@ -14,7 +14,7 @@ const (
 	ScrobbleOriginUnknown  ScrobbleOrigin = "UNKNOWN"
 )
 
-func (so *ScrobbleOrigin) Scan(value interface{}) error {
+func (so *ScrobbleOrigin) Scan(value any) error {
 	if value == nil {
 		*so = ""
 		return nil

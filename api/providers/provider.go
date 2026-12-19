@@ -67,7 +67,7 @@ type MetadataProvider interface {
 }
 
 // sendRequest ensures to not exceed rate limit, execute the request and unmarshal the body into the given interface
-func sendRequest(ctx context.Context, url string, limiter *rate.Limiter, userAgent *string, params url.Values, result interface{}) error {
+func sendRequest(ctx context.Context, url string, limiter *rate.Limiter, userAgent *string, params url.Values, result any) error {
 	if limiter != nil {
 		err := limiter.Wait(ctx)
 		if err != nil {

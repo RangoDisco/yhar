@@ -78,7 +78,7 @@ func (s *ArtistService) GetByID(ctx context.Context, id int64) (*models.Artist, 
 
 // Update partially updates a models.Artist with given dto.UpdateArtistInput
 func (s *ArtistService) Update(ctx context.Context, a *models.Artist, input request.UpdateArtistInput) (*models.Artist, error) {
-	updates := make(map[string]interface{})
+	updates := make(map[string]any)
 
 	if input.Name != nil {
 		updates["name"] = *input.Name

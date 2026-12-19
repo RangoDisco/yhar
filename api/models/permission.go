@@ -15,7 +15,7 @@ const (
 	PermissionCreateUser     PermissionName = "CREATE_USER"
 )
 
-func (pn *PermissionName) Scan(value interface{}) error {
+func (pn *PermissionName) Scan(value any) error {
 	if value == nil {
 		*pn = ""
 		return nil

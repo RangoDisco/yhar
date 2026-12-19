@@ -12,7 +12,7 @@ const (
 	RoleUser  RoleName = "USER"
 )
 
-func (rn *RoleName) Scan(value interface{}) error {
+func (rn *RoleName) Scan(value any) error {
 	if value == nil {
 		*rn = ""
 		return nil

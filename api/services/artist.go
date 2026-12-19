@@ -15,11 +15,10 @@ import (
 type ArtistService struct {
 	repo  *repositories.ArtistRepository
 	image *ImageService
-	genre *GenreService
 }
 
-func NewArtistService(repo *repositories.ArtistRepository, image *ImageService, genre *GenreService) *ArtistService {
-	return &ArtistService{repo: repo, image: image, genre: genre}
+func NewArtistService(repo *repositories.ArtistRepository, image *ImageService) *ArtistService {
+	return &ArtistService{repo: repo, image: image}
 }
 
 // GetOrCreate tries to fetch or create a models.Artist if it doesn't exist
@@ -44,17 +43,6 @@ func (s *ArtistService) GetOrCreate(ctx context.Context, info providers.ArtistMe
 			return nil, fmt.Errorf("unable to get or create img: %w", err)
 		}
 	}
-
-	//// Add all genres needed for the future model
-	//var genres []models.Genre
-	//for _, genreInfo := range info.Genres {
-	//	genre, err := s.genre.GetOrCreateGenre(ctx, genreInfo)
-	//	if err != nil {
-	//		// We don't want to stop the whole request just for a missing genre
-	//		continue
-	//	}
-	//	genres = append(genres, *genre)
-	//}
 
 	// Build the model object from all the infos
 	a := scrobbleInfoToArtistModel(info, img)

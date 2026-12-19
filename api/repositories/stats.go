@@ -27,12 +27,6 @@ type StatsQueryParams struct {
 	TargetID      string
 }
 
-type PaginatedStatsQueryParams struct {
-	StatsQueryParams
-	Page  int
-	Limit int
-}
-
 func NewStatsRepository(Db *gorm.DB) *StatsRepository {
 	return &StatsRepository{
 		Db: Db,

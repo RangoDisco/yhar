@@ -3,10 +3,16 @@ package repositories
 import (
 	"context"
 	"fmt"
-	"time"
 
 	"gorm.io/gorm"
 )
+
+type QueryFilter struct {
+	Key   string
+	Value any
+}
+
+type Scope = func(*gorm.DB) *gorm.DB
 
 type BaseRepository[T any] struct {
 	Db    *gorm.DB
@@ -52,22 +58,6 @@ func (r *BaseRepository[T]) FindOneBy(ctx context.Context, filters []QueryFilter
 	return &res, nil
 }
 
-func (r *BaseRepository[T]) FindBy(ctx context.Context, filters []QueryFilter, preloads ...string) ([]T, error) {
-	var res []T
-	query := r.preload(r.Db.WithContext(ctx).Session(&gorm.Session{}), preloads)
-
-	for _, f := range filters {
-		query = query.Where(fmt.Sprintf("%s = ?", f.Key), f.Value)
-	}
-
-	err := query.Find(&res).Error
-	if err != nil {
-		return nil, err
-	}
-
-	return res, err
-}
-
 func (r *BaseRepository[T]) Update(ctx context.Context, id int64, fields map[string]any) error {
 	_, err := gorm.G[map[string]any](r.Db).Table(r.Table).Where("id = ?", id).Updates(ctx, fields)
 	return err
@@ -76,11 +66,4 @@ func (r *BaseRepository[T]) Update(ctx context.Context, id int64, fields map[str
 func (r *BaseRepository[T]) Delete(ctx context.Context, id int64) error {
 	_, err := gorm.G[T](r.Db).Where("id = ?", id).Delete(ctx)
 	return err
-}
-
-func (r *BaseRepository[T]) CreatedBetweenDates(start, end time.Time) func(db *gorm.DB) *gorm.DB {
-	return func(db *gorm.DB) *gorm.DB {
-		return db.Where("created_at >= ?", start).
-			Where("created_at <= ?", end)
-	}
 }

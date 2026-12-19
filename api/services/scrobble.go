@@ -93,7 +93,6 @@ func (s *ScrobbleService) HandleNewScrobble(ctx context.Context, entry *UnifiedS
 
 	// Ensure scrobble wasn't already created
 	existingScrobble, err := s.repo.FindOneBy(ctx, []repositories.QueryFilter{{Key: "track_id", Value: t.ID}, {Key: "user_id", Value: user.ID}, {Key: "scrobbled_at", Value: listenedAt}})
-	//existingScrobble, err := s.repo.FindByTrackAndTimestamp(ctx, t.ID, user.ID, listenedAt)
 	if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
 		return nil, fmt.Errorf("unable to query db: %w", err)
 	}

@@ -63,12 +63,6 @@ func addTriggers(db *gorm.DB) error {
 				END;
 				$$ LANGUAGE plpgsql;
 				
-				CREATE OR REPLACE TRIGGER trg_artist_search
-					BEFORE INSERT OR UPDATE
-					ON artists
-					FOR EACH ROW
-				EXECUTE FUNCTION artist_search_trigger();
-				
 				CREATE OR REPLACE FUNCTION content_search_trigger() RETURNS trigger AS
 				$$
 				BEGIN

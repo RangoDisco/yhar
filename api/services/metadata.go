@@ -67,17 +67,6 @@ func (s *MetadataService) enrichMetadata(ctx context.Context, infos *providers.S
 		}
 	}
 
-	// TODO: If MusicBrainz wasn't enough, try all others until data was found
-	//if trackInfo == nil {
-	//	// TODO:
-	//	for _, p := range s.providers {
-	//		// Skip MusicBrainz as it was already used
-	//		if p.Name() == "musicbrainz" {
-	//			continue
-	//		}
-	//	}
-	//}
-
 	// If track info is still nil after all providers were called, return the errors
 	if trackInfo == nil {
 		return nil, fmt.Errorf("%w, %v", ErrNoMetadataFound, errors.Join(errs...))

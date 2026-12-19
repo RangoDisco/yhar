@@ -91,18 +91,11 @@ func (s *ScrobbleService) HandleNewScrobble(ctx context.Context, entry *UnifiedS
 		ScrobbledAt: listenedAt,
 	}
 
-	// Ensure scrobble wasn't already created
-	existingScrobble, err := s.repo.FindOneBy(ctx, []repositories.QueryFilter{{Key: "track_id", Value: t.ID}, {Key: "user_id", Value: user.ID}, {Key: "scrobbled_at", Value: listenedAt}})
-	if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
-		return nil, fmt.Errorf("unable to query db: %w", err)
-	}
-
-	if existingScrobble != nil {
-		return nil, fmt.Errorf("scrobble already exists")
-	}
-
 	err = s.repo.Persist(ctx, scrobble)
 	if err != nil {
+		if errors.Is(err, gorm.ErrDuplicatedKey) {
+			return nil, fmt.Errorf("scrobble already exists")
+		}
 		return nil, err
 	}
 	return scrobble, nil

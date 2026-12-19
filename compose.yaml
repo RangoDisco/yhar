@@ -63,7 +63,7 @@ services:
     ports:
       - "4456:4456"
     volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
     networks:
       - yhar_network
     depends_on:

@@ -17,9 +17,6 @@ func SetupDatabase() (*gorm.DB, error) {
 	case gin.DebugMode:
 		logLevel = logger.Info
 		return initDatabase()
-	case gin.TestMode:
-		logLevel = logger.Info
-		panic("not implemented yet")
 	default:
 		logLevel = logger.Silent
 		return initDatabase()

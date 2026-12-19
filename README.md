@@ -7,7 +7,8 @@
 <img src="screenshot_v2.png" alt="Screenshot of Yhar" />
 
 > [!WARNING]
-> This project is still in under heavy development and not ready be used by anyone else. It's not complete and nothing is made easy for others to use.
+> This project is still in under heavy development and not ready be used by anyone else. It's not complete and nothing
+> is made easy for others to use.
 
 # What it is
 
@@ -27,6 +28,45 @@ Yhar is selfhosted scrobbler & scrobble database.
 ## Roadmap
 
 No roadmap yet, just a list of issues and random draft ideas.
+
+# Installation
+
+You need:
+
+- Docker & Docker Compose
+- A linux server for now.
+
+## 1. Download the latest release
+
+Create the root dir.
+
+```shell
+mkdir yhar
+cd yhar
+mkdir images
+```
+
+Download the latest release of docker-compose.yml and .env files.
+
+```shell
+wget -O docker-compose.yml https://github.com/rangodisco/yhar/releases/latest/download/docker-compose.yml
+wget -O .env https://github.com/rangodisco/yhar/releases/latest/download/.env
+```
+
+Populate the env file with your own values.
+
+## 2. Start the containers
+
+```shell
+docker compose up -d
+```
+
+The app is accessible at http://localhost:4456
+
+## Running yhar behind a reverse proxy
+
+- Update `ORIGIN` in the `.env` file to match your domain.
+- Update your web server to proxy requests to port `4456`.
 
 # Technical details
 

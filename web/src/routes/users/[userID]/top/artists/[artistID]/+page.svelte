@@ -88,6 +88,7 @@
 							parentType="albums"
 							parents={[track.album]}
 							contentType="tracks"
+							contentID={track.id}
 						/>
 					{/each}
 				</div>

@@ -25,28 +25,25 @@
 <article class="flex items-center justify-between gap-4">
 	<div class="flex w-full min-w-0 items-center gap-4">
 		<ContentPicture
-			class="h-12 w-12"
+			class="w-12"
 			url={`/images/${scrobble.track.picturePath}`}
 			alt={`${scrobble.track.title}`}
 			contentType="tracks"
 		/>
-		<div class="flex w-full min-w-0 justify-between">
+		<div class="flex w-full min-w-0 justify-between gap-4">
 			<div class="flex min-w-0 flex-col">
 				<a
-					class="line-clamp-1 w-full min-w-0 text-lg hover:underline"
+					class="line-clamp-1 w-full min-w-0 hover:underline"
 					href={resolve('/users/[userID]/top/tracks/[trackID]', {
 						userID: page.params.userID as string,
 						trackID: scrobble.track.id
 					})}>{scrobble.track.title}</a
 				>
-				<div class="flex gap-1">
+				<div class="overflow-hidden text-ellipsis whitespace-nowrap text-muted-foreground">
 					{#if parentType === 'artists'}
 						{#each scrobble.track.artists as artist, i (i)}
-							{#if i !== 0}
-								·
-							{/if}
-							<a
-								class="h-6 text-muted-foreground hover:underline"
+							{#if i !== 0}<span class="align-center mx-1">·</span>{/if}<a
+								class="text-sm hover:underline"
 								href={resolve('/users/[userID]/top/artists/[artistID]', {
 									userID: page.params.userID as string,
 									artistID: artist.id

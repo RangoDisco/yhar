@@ -28,27 +28,24 @@
 </script>
 
 <article class="flex items-center justify-between gap-4">
-	<div class="flex items-center gap-4">
+	<div class="flex min-w-0 items-center gap-4">
 		<h3 class="w-6 text-lg">{index}</h3>
-		<div class="flex items-center gap-4">
+		<div class="flex min-w-0 items-center gap-4">
 			<ContentPicture class="h-12 w-12" url={pictureUrl} {contentType} alt={`${title}'s picture`} />
-			<div class="flex flex-col">
+			<div class="flex min-w-0 flex-col">
 				{#if contentID}
 					<a
-						class="text-lg hover:underline"
+						class="line-clamp-1 w-full min-w-0 text-lg hover:underline"
 						href={resolve(`users/${page.params.userID}/top/${contentType}/${contentID}`)}>{title}</a
 					>
 				{:else}
-					<p class="text-lg">{title}</p>
+					<p class="line-clamp-1 w-full min-w-0 overflow-hidden text-lg text-ellipsis">{title}</p>
 				{/if}
-				<div class="flex gap-1">
+				<div class="overflow-hidden text-ellipsis whitespace-nowrap text-muted-foreground">
 					{#each parents as parent, i (i)}
 						{#if i < 2}
-							{#if i !== 0}
-								·
-							{/if}
-							<a
-								class="text-nowrap text-muted-foreground hover:underline"
+							{#if i !== 0}<span class="mx-1">·</span>{/if}<a
+								class="hover:underline"
 								href={parentType
 									? resolve(`users/${page.params.userID}/top/${parentType}/${parent.id}`)
 									: null}>{'name' in parent ? parent.name : parent.title}</a

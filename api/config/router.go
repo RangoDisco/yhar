@@ -55,9 +55,11 @@ func SetupRouter(
 	protected.POST("/images", middlewares.RequirePermissions([]models.PermissionName{models.PermissionImageUpload}), h.Image.Upload)
 
 	// Artists
+	protected.GET("/artists/:id", h.Artist.Get)
 	protected.PATCH("/artists/:id", middlewares.RequirePermissions([]models.PermissionName{models.PermissionUpdateArtist}), h.Artist.Update)
 
 	// Albums
+	protected.GET("/albums/:id", h.Album.Get)
 	protected.PATCH("/albums/:id", middlewares.RequirePermissions([]models.PermissionName{models.PermissionUpdateAlbum}), h.Album.Update)
 
 	// THIRDPARTY

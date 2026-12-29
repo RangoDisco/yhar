@@ -10,6 +10,7 @@ type PermissionName string
 const (
 	PermissionUpdateArtist   PermissionName = "UPDATE_ARTIST"
 	PermissionUpdateAlbum    PermissionName = "UPDATE_ALBUM"
+	PermissionUpdateTrack    PermissionName = "UPDATE_TRACK"
 	PermissionImageUpload    PermissionName = "IMAGE_UPLOAD"
 	PermissionManualScrobble PermissionName = "MANUAL_SCROBBLE"
 	PermissionCreateUser     PermissionName = "CREATE_USER"

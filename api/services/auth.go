@@ -16,12 +16,13 @@ import (
 type AuthService struct {
 	repo          *repositories.UserRepository
 	roleRepo      *repositories.RoleRepository
+	parameters    *ParameterService
 	jwtSecret     string
 	refreshSecret string
 }
 
-func NewAuthService(u *repositories.UserRepository, r *repositories.RoleRepository, jwtSecret, refreshSecret string) *AuthService {
-	return &AuthService{repo: u, roleRepo: r, jwtSecret: jwtSecret, refreshSecret: refreshSecret}
+func NewAuthService(u *repositories.UserRepository, r *repositories.RoleRepository, parameters *ParameterService, jwtSecret, refreshSecret string) *AuthService {
+	return &AuthService{repo: u, roleRepo: r, parameters: parameters, jwtSecret: jwtSecret, refreshSecret: refreshSecret}
 }
 
 func (s *AuthService) EncryptPassword(password string) (string, error) {
@@ -172,6 +173,14 @@ func (s *AuthService) RegisterUser(ctx context.Context, body request.RegisterReq
 
 func (s *AuthService) RegisterFirstUser(ctx context.Context, body request.RegisterRequest) (*models.User, error) {
 	body.Role = models.RoleAdmin
+
+	isSetup, err := s.parameters.IsSetup(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if isSetup == true {
+		return nil, errors.New("setup is already completed, cannot register first user")
+	}
 
 	user, err := s.buildUser(ctx, body)
 	if err != nil {

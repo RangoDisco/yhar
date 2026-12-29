@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/rangodisco/yhar/api/dto/response"
 	"github.com/rangodisco/yhar/api/models"
 	"github.com/rangodisco/yhar/api/repositories"
 	"gorm.io/gorm"
@@ -17,6 +18,15 @@ type UserService struct {
 
 func NewUserService(repo *repositories.UserRepository, roleRepo *repositories.RoleRepository) *UserService {
 	return &UserService{repo: repo, roleRepo: roleRepo}
+}
+
+func (s *UserService) GetByID(ctx context.Context, id int64) (*response.User, error) {
+	user, err := s.repo.FindOneByID(ctx, id, "Role.Permissions")
+	if err != nil {
+		return nil, fmt.Errorf("unable to find user by ID: %w", err)
+	}
+
+	return response.NewUser(user), nil
 }
 
 func (s *UserService) GetOrCreateUser(ctx context.Context, username string) (*models.User, error) {

@@ -11,7 +11,9 @@ declare global {
 				expiresAt: number;
 			};
 		}
-		// interface PageData {}
+		interface PageData {
+			targetUser?: import('#lib/types/auth').UserResponse | null;
+		}
 		// interface PageState {}
 		// interface Platform {}
 	}

@@ -5,9 +5,11 @@
 	import Logout from '@lucide/svelte/icons/log-out';
 	import ContentSearch from '#lib/components/contentSearch/ContentSearch.svelte';
 	import { resolve } from '$app/paths';
+	import type { UserResponse } from '#lib/types/auth.ts';
 
 	type NavProps = {
-		user: {
+		targetUser?: UserResponse | null;
+		currentUser: {
 			id: string;
 			username: string;
 			role: 'USER' | 'ADMIN';
@@ -15,7 +17,9 @@
 		};
 	} & ComponentProps<typeof Sidebar.Root>;
 
-	let { ref = $bindable(null), user, ...restProps }: NavProps = $props();
+	let { ref = $bindable(null), targetUser, currentUser, ...restProps }: NavProps = $props();
+
+	const targetID = $derived(targetUser?.id ?? Number(currentUser?.id));
 </script>
 
 <Sidebar.Root bind:ref collapsible="icon" class="overflow-hidden border-e" {...restProps}>
@@ -48,7 +52,7 @@
 			<Sidebar.GroupContent>
 				<Sidebar.Menu>
 					<Sidebar.MenuItem>
-						<ContentSearch />
+						<ContentSearch userID={targetID} />
 					</Sidebar.MenuItem>
 				</Sidebar.Menu>
 			</Sidebar.GroupContent>
@@ -62,7 +66,7 @@
 			</Sidebar.MenuItem>
 
 			<Sidebar.MenuItem>
-				{#if user}
+				{#if currentUser}
 					<form method="POST" action="/auth/logout">
 						<Sidebar.MenuButton>
 							{#snippet child({ props })}

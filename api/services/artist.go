@@ -6,6 +6,7 @@ import (
 	"fmt"
 
 	"github.com/rangodisco/yhar/api/dto/request"
+	"github.com/rangodisco/yhar/api/dto/response"
 	"github.com/rangodisco/yhar/api/models"
 	"github.com/rangodisco/yhar/api/providers"
 	"github.com/rangodisco/yhar/api/repositories"
@@ -60,12 +61,31 @@ func (s *ArtistService) GetOrCreate(ctx context.Context, info providers.ArtistMe
 }
 
 // GetByID finds a models.Artist by ID
-func (s *ArtistService) GetByID(ctx context.Context, id int64) (*models.Artist, error) {
-	return s.repo.FindOneByID(ctx, id, "Picture")
+func (s *ArtistService) GetByID(ctx context.Context, id int64) (*response.Artist, error) {
+	artist, err := s.repo.FindOneByID(ctx, id, "Picture")
+	if err != nil {
+		return nil, err
+	}
+
+	return response.NewArtist(artist), nil
+}
+
+// GetByIDs finds multiple models.Artist by their ID
+func (s *ArtistService) GetByIDs(ctx context.Context, ids []int64) ([]models.Artist, error) {
+	artists, err := s.repo.FindByIDs(ctx, ids)
+	if err != nil {
+		return nil, err
+	}
+
+	if len(artists) == 0 {
+		return nil, errors.New("no artists found")
+	}
+
+	return artists, nil
 }
 
 // Update partially updates a models.Artist with given dto.UpdateArtistInput
-func (s *ArtistService) Update(ctx context.Context, a *models.Artist, input request.UpdateArtistInput) (*models.Artist, error) {
+func (s *ArtistService) Update(ctx context.Context, id int64, input request.UpdateArtistInput) (*models.Artist, error) {
 	updates := make(map[string]any)
 
 	if input.Name != nil {
@@ -76,12 +96,16 @@ func (s *ArtistService) Update(ctx context.Context, a *models.Artist, input requ
 		updates["picture_id"] = *input.ImageID
 	}
 
-	err := s.repo.Update(ctx, a.ID, updates)
+	if input.MusicBrainzID != nil {
+		updates["music_brainz_id"] = *input.MusicBrainzID
+	}
+
+	err := s.repo.Update(ctx, id, updates)
 	if err != nil {
 		return nil, fmt.Errorf("unable to update artist: %w", err)
 	}
 
-	updated, err := s.repo.FindOneByID(ctx, a.ID, "Picture")
+	updated, err := s.repo.FindOneByID(ctx, id, "Picture")
 	if err != nil {
 		return nil, fmt.Errorf("unable to find updated row from db: %w", err)
 	}

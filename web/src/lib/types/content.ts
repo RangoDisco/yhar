@@ -1,54 +1,35 @@
 export type ContentType = 'artists' | 'albums' | 'tracks';
-
-export type Artist = {
-	id: string;
-	name: string;
-	music_brainz_id: string | null;
-	scrobble_count: number | null;
-	picturePath: string | null;
-};
+export enum AlbumType {
+	Album = 'ALBUM',
+	EP = 'EP',
+	Single = 'SINGLE',
+	Compilation = 'COMPILATION',
+	Unknown = 'UNKNOWN'
+}
 
 export type Album = {
-	id: string;
-	music_brainz_id: string | null;
+	id: number;
 	title: string;
-	scrobble_count: number | null;
-	artists: Artist[] | null;
-	picturePath: string | null;
+	type: AlbumType;
+	artists: Artist[];
+	picture: Image | null;
+	musicBrainzID: string | null;
+	createdAt: Date;
+	updatedAt: Date;
 };
 
-export type Scrobble = {
-	id: string;
-	scrobbled_at: Date;
-	track: Track;
+export type Artist = {
+	id: number;
+	name: string;
+	musicBrainzID: string | null;
+	picture: Image | null;
+	createdAt: Date;
+	updatedAt: Date;
 };
 
-export type Track = {
-	id: string;
-	title: string;
-	music_brainz_id: string | null;
-	artists: Artist[] | null;
-	album: Album;
-	scrobble_count: number;
-	picturePath: string | null;
-};
-
-export type TimelineResult = {
-	listenedCount: number;
-	periodInterval: string;
-};
-
-export type TotalScrobbleDurationAndCount = {
-	totalScrobbles: number;
-	totalDuration: number;
-};
-
-export type AvgDailyScrobbles = {
-	avgCount: number;
-};
-
-export type TotalDistinctCount = {
-	totalCount: number;
+export type Image = {
+	id: number;
+	path: string;
 };
 
 export type SearchResult = {

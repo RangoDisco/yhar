@@ -1,19 +1,19 @@
 import type { PageServerLoad } from './$types';
-import { fetcher } from '#lib/fetcher.js';
+import { fetcher } from '#lib/fetcher.ts';
 import { API_URL } from '$app/env/private';
-import type { Paginated } from '#lib/types/pagination.js';
-import type { Album, TimelineResult, Track } from '#lib/types/content.js';
+import type { Paginated } from '#lib/types/pagination.ts';
+import type { StatAlbum, TimelineResult, StatTrack } from '#lib/types/contentStats.ts';
 
 export const load: PageServerLoad = async ({ params, cookies, locals }) => {
 	const { userID, albumID } = params;
-	const albums = await fetcher<Paginated<Album>>(
+	const albums = await fetcher<Paginated<StatAlbum>>(
 		`${API_URL}/users/${userID}/stats/albums/top?&period=overall&albums=${albumID}&limit=1`,
 		'GET',
 		cookies,
 		null
 	);
 
-	const tracks = await fetcher<Paginated<Track>>(
+	const tracks = await fetcher<Paginated<StatTrack>>(
 		`${API_URL}/users/${userID}/stats/tracks/top?period=overall&albums=${albumID}&limit=10`,
 		'GET',
 		cookies,

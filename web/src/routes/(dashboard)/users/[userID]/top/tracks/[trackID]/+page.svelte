@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import UploadableImage from '#lib/components/top/UploadableImage.svelte';
 	import SvelteHead from '#lib/components/SvelteHead.svelte';
 	import MusicBrainzLogo from '#lib/components/logo/MusicBrainzLogo.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import HistoryList from '#lib/components/top/tracks/HistoryList.svelte';
+	import ContentPicture from '#lib/components/ContentPicture.svelte';
 
 	let { data } = $props();
 </script>
@@ -13,12 +13,11 @@
 <SvelteHead title={data.track.title} description="Top tracks for {data.track.title}" />
 <main class="flex flex-col gap-8">
 	<section class="flex items-center gap-4">
-		<UploadableImage
-			pictureUrl={`/images/${data.track.picturePath}`}
+		<ContentPicture
+			class="h-24 w-24 max-w-fit shrink-0 md:h-56 md:w-56"
+			src={`/images/${data.track.album.picturePath}`}
 			alt="{data.track.title}'s picture"
 			contentType="albums"
-			contentID={Number(data.track.album.id)}
-			uploadEnabled={data.user?.role === 'ADMIN'}
 		/>
 		<div class="flex flex-col">
 			<p class="text-3xl lg:text-4xl">{data.track.title}</p>
@@ -30,7 +29,7 @@
 						{/if}
 						<a
 							class="text-sm text-muted-foreground hover:underline"
-							href={resolve('/users/[userID]/top/artists/[artistID]', {
+							href={resolve('/(dashboard)/users/[userID]/top/artists/[artistID]', {
 								userID: page.params.userID as string,
 								artistID: artist.id
 							})}

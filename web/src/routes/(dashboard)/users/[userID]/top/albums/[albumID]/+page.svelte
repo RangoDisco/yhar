@@ -1,13 +1,14 @@
 <script lang="ts">
+	import ContentPicture from '#lib/components/ContentPicture.svelte';
 	import ContentListWrapper from '#lib/components/top/ContentListWrapper.svelte';
 	import ContentListItem from '#lib/components/top/ContentListItem.svelte';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import UploadableImage from '#lib/components/top/UploadableImage.svelte';
 	import SvelteHead from '#lib/components/SvelteHead.svelte';
 	import MusicBrainzLogo from '#lib/components/logo/MusicBrainzLogo.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import Heatmap from '#lib/components/heatmap/Heatmap.svelte';
+	import Pen from '@lucide/svelte/icons/pen';
 
 	let { data } = $props();
 </script>
@@ -15,15 +16,24 @@
 <SvelteHead title={data.album.title} description="Top tracks for {data.album.title}" />
 <div class="flex flex-col gap-8">
 	<section class="flex items-center gap-4">
-		<UploadableImage
-			pictureUrl={`/images/${data.album.picturePath}`}
+		<ContentPicture
+			class="h-24 w-24 max-w-fit shrink-0 md:h-56 md:w-56"
+			src={`/images/${data.album.picturePath}`}
 			alt="{data.album.title}'s picture"
 			contentType="albums"
-			contentID={parseInt(data.album.id)}
-			uploadEnabled={data.user?.role === 'ADMIN'}
 		/>
 		<div class="flex flex-col">
-			<p class="text-3xl lg:text-4xl">{data.album.title}</p>
+			<div class="flex items-center gap-4">
+				<p class="text-3xl lg:text-4xl">
+					{data.album.title}
+				</p>
+				{#if data.user?.role === 'ADMIN'}
+					<Button size="icon" variant="ghost" href="/albums/{data.album.id}/edit">
+						<span class="sr-only">Edit</span>
+						<Pen />
+					</Button>
+				{/if}
+			</div>
 			<div class="flex items-center gap-1">
 				{#each data.album.artists as artist, i (i)}
 					{#if i < 3}
@@ -32,7 +42,7 @@
 						{/if}
 						<a
 							class="text-sm text-muted-foreground hover:underline"
-							href={resolve('/users/[userID]/top/artists/[artistID]', {
+							href={resolve('/(dashboard)/users/[userID]/top/artists/[artistID]', {
 								userID: page.params.userID as string,
 								artistID: artist.id
 							})}>{artist.name}</a

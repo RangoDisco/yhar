@@ -1,8 +1,8 @@
 import type { PageServerLoad } from './$types';
 import { fetcher } from '#lib/fetcher.js';
 import { API_URL } from '$app/env/private';
-import type { Album } from '#lib/types/content.js';
 import type { Paginated } from '#lib/types/pagination.js';
+import type { StatAlbum } from '#lib/types/contentStats.ts';
 
 export const load: PageServerLoad = async ({ url, params, cookies }) => {
 	const { userID } = params;
@@ -16,7 +16,7 @@ export const load: PageServerLoad = async ({ url, params, cookies }) => {
 		queryUrl = queryUrl + `&artists=${artist}`;
 	}
 
-	const albums = await fetcher<Paginated<Album>>(queryUrl, 'GET', cookies, null);
+	const albums = await fetcher<Paginated<StatAlbum>>(queryUrl, 'GET', cookies, null);
 
 	return {
 		period,

@@ -7,13 +7,13 @@
 
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import type { Scrobble } from '#lib/types/content.ts';
+	import type { StatScrobble } from '#lib/types/contentStats.ts';
 	import ContentPicture from '#lib/components/ContentPicture.svelte';
 
 	dayjs.extend(relativeTime);
 
 	type Props = {
-		scrobble: Scrobble;
+		scrobble: StatScrobble;
 		parentType: 'artists' | 'albums';
 		handleDelete: (id: string) => void;
 		shouldShowDeleteButton: boolean;
@@ -26,7 +26,7 @@
 	<div class="flex w-full min-w-0 items-center gap-4">
 		<ContentPicture
 			class="w-12"
-			url={`/images/${scrobble.track.picturePath}`}
+			src={`/images/${scrobble.track.picturePath}`}
 			alt={`${scrobble.track.title}`}
 			contentType="tracks"
 		/>
@@ -34,7 +34,7 @@
 			<div class="flex min-w-0 flex-col">
 				<a
 					class="line-clamp-1 w-full min-w-0 hover:underline"
-					href={resolve('/users/[userID]/top/tracks/[trackID]', {
+					href={resolve('/(dashboard)/users/[userID]/top/tracks/[trackID]', {
 						userID: page.params.userID as string,
 						trackID: scrobble.track.id
 					})}>{scrobble.track.title}</a
@@ -44,7 +44,7 @@
 						{#each scrobble.track.artists as artist, i (i)}
 							{#if i !== 0}<span class="align-center mx-1">·</span>{/if}<a
 								class="text-sm hover:underline"
-								href={resolve('/users/[userID]/top/artists/[artistID]', {
+								href={resolve('/(dashboard)/users/[userID]/top/artists/[artistID]', {
 									userID: page.params.userID as string,
 									artistID: artist.id
 								})}>{artist.name}</a
@@ -53,7 +53,7 @@
 					{:else}
 						<a
 							class="text-muted-foreground hover:underline"
-							href={resolve('/users/[userID]/top/albums/[albumID]', {
+							href={resolve('/(dashboard)/users/[userID]/top/albums/[albumID]', {
 								userID: page.params.userID as string,
 								albumID: scrobble.track.album.id
 							})}>{scrobble.track.album.title}</a

@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import type { Album, Artist, ContentType } from '#lib/types/content.js';
+	import type { ContentType } from '#lib/types/content.ts';
+	import type { StatAlbum, StatArtist } from '#lib/types/contentStats.ts';
 	import ContentPicture from '#lib/components/ContentPicture.svelte';
 
 	type Props = {
@@ -9,7 +10,7 @@
 		index: number;
 		title: string;
 		parentType: 'artists' | 'albums' | null;
-		parents: Artist[] | Album[] | null;
+		parents: StatArtist[] | StatAlbum[] | null;
 		pictureUrl: string | null;
 		contentType: ContentType;
 		scrobbleCount: number | null;
@@ -31,7 +32,7 @@
 	<div class="flex min-w-0 items-center gap-4">
 		<h3 class="w-6 text-lg">{index}</h3>
 		<div class="flex min-w-0 items-center gap-4">
-			<ContentPicture class="h-12 w-12" url={pictureUrl} {contentType} alt={`${title}'s picture`} />
+			<ContentPicture class="h-12 w-12" src={pictureUrl} {contentType} alt={`${title}'s picture`} />
 			<div class="flex min-w-0 flex-col">
 				{#if contentID}
 					<a

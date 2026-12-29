@@ -4,12 +4,13 @@
 	import ContentListWrapper from '#lib/components/top/ContentListWrapper.svelte';
 	import ContentListItem from '#lib/components/top/ContentListItem.svelte';
 	import ContentCard from '#lib/components/top/contentCard/ContentCard.svelte';
-	import UploadableImage from '#lib/components/top/UploadableImage.svelte';
 	import HistoryList from '#lib/components/top/tracks/HistoryList.svelte';
 	import SvelteHead from '#lib/components/SvelteHead.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import MusicBrainzLogo from '#lib/components/logo/MusicBrainzLogo.svelte';
 	import Heatmap from '#lib/components/heatmap/Heatmap.svelte';
+	import ContentPicture from '#lib/components/ContentPicture.svelte';
+	import Pen from '@lucide/svelte/icons/pen';
 
 	let { data } = $props();
 </script>
@@ -17,15 +18,24 @@
 <SvelteHead title={data.artist.name} description="Listening stats for {data.artist.name}" />
 <div class="flex flex-col gap-8">
 	<section class="flex w-full items-start gap-8">
-		<UploadableImage
-			pictureUrl={`/images/${data.artist.picturePath}`}
+		<ContentPicture
+			class="h-24 w-24 max-w-fit shrink-0 md:h-56 md:w-56"
+			src={`/images/${data.artist.picturePath}`}
 			alt="{data.artist.name}'s picture"
 			contentType="artists"
-			contentID={parseInt(data.artist.id)}
-			uploadEnabled={data.user?.role === 'ADMIN'}
 		/>
 		<div class="flex w-full flex-col">
-			<p class="text-3xl lg:text-4xl">{data.artist.name}</p>
+			<div class="flex items-center gap-4">
+				<p class="text-3xl lg:text-4xl">
+					{data.artist.name}
+				</p>
+				{#if data.user?.role === 'ADMIN'}
+					<Button size="icon" variant="ghost" href="/artists/{data.artist.id}/edit">
+						<span class="sr-only">Edit</span>
+						<Pen />
+					</Button>
+				{/if}
+			</div>
 			<p class="text-muted-foreground">{data.artist.scrobble_count} total listens</p>
 			{#if data.artist.music_brainz_id != null}
 				<Button

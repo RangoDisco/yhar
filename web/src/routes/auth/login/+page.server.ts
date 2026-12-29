@@ -1,9 +1,11 @@
 import { type Actions, fail, redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 import { API_URL } from '$app/env/private';
-import { fetcher } from '#lib/fetcher.js';
-import { secureCookies } from '#lib/cookie.js';
-import type { LoginResponse } from '#lib/types/auth.js';
+import { fetcher } from '#lib/fetcher.ts';
+import { secureCookies } from '#lib/cookie.ts';
+import type { LoginResponse } from '#lib/types/auth.ts';
+import * as v from 'valibot';
+import { LoginSchema } from '#lib/types/forms/auth.ts';
 
 export const load: PageServerLoad = async ({ cookies }) => {
 	const token = cookies?.get('access_token');
@@ -16,24 +18,18 @@ export const load: PageServerLoad = async ({ cookies }) => {
 export const actions = {
 	default: async ({ cookies, request }) => {
 		const data = await request.formData();
-		const username = data.get('username');
-		const password = data.get('password');
+		const username = data.get('username')?.toString() ?? '';
+		const password = data.get('password')?.toString() ?? '';
 
-		if (!username || username.toString().length < 2) {
+		const body = v.safeParse(LoginSchema, { username, password });
+
+		if (!body.success) {
 			return fail(400, {
-				field: 'username',
-				username: username?.toString() ?? '',
-				error: 'Username must be at least 2 characters long'
+				username: username,
+				error: body.issues[0]?.message ?? 'Invalid input'
 			});
 		}
 
-		if (!password || password.toString().length < 6) {
-			return fail(400, {
-				field: 'password',
-				username: username?.toString() ?? '',
-				error: 'Password is required'
-			});
-		}
 		let response: LoginResponse;
 		try {
 			response = await fetcher<LoginResponse>(
@@ -44,8 +40,7 @@ export const actions = {
 			);
 		} catch {
 			return fail(401, {
-				field: null,
-				username: username?.toString() ?? '',
+				username: username,
 				error: 'Invalid username or password'
 			});
 		}

@@ -3,7 +3,7 @@
 	import * as Chart from '#lib/components/ui/chart/index.js';
 	import { Chart as LayerChart, Calendar, Layer, Rect, Tooltip } from 'layerchart';
 	import { scaleThreshold } from 'd3-scale';
-	import type { TimelineResult } from '#lib/types/content.ts';
+	import type { TimelineResult } from '#lib/types/contentStats.ts';
 
 	const lastDayOfYear = dayjs().toDate();
 	const firstDayOfYear = dayjs(lastDayOfYear).subtract(1, 'year').toDate();

@@ -9,7 +9,7 @@
 	type Props = {
 		img?: HTMLImageElement | null;
 		class?: ClassValue;
-		url: string | null;
+		src: string | null;
 		alt: string;
 		contentType: ContentType;
 		restProps?: Record<string, unknown>;
@@ -18,7 +18,7 @@
 	let {
 		img = $bindable(null),
 		class: className,
-		url,
+		src,
 		alt,
 		contentType,
 		...restProps
@@ -48,11 +48,11 @@
 	)}
 	{...restProps}
 >
-	{#if url && !imageError}
+	{#if src && !imageError}
 		<img
 			bind:this={img}
 			class="aspect-square w-full"
-			src={url}
+			{src}
 			{alt}
 			onerror={() => (imageError = true)}
 		/>

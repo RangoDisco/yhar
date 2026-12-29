@@ -27,7 +27,7 @@
 	<ContentCardWrapper {contentID} {contentType}>
 		<ContentPicture
 			class="w-full object-cover"
-			url={pictureUrl}
+			src={pictureUrl}
 			{contentType}
 			alt={`${title}'s cover`}
 		/>

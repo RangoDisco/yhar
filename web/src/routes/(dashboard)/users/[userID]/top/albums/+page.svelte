@@ -26,7 +26,7 @@
 			{#each data.albums.results as album, i (album.id)}
 				<ContentListItem
 					index={firstIndex + i}
-					contentID={album.id}
+					contentID={album.id.toString()}
 					title={album.title}
 					pictureUrl={`/images/${album.picturePath}`}
 					scrobbleCount={album.scrobble_count}

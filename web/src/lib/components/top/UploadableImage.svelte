@@ -3,98 +3,83 @@
 	import { ImageUp } from '@lucide/svelte';
 	import { toast } from 'svelte-sonner';
 	import ContentPicture from '#lib/components/ContentPicture.svelte';
-	import type { ContentType } from '#lib/types/content.ts';
+	import type { ContentType, Image } from '#lib/types/content.ts';
 
 	type Props = {
-		pictureUrl: string;
+		pictureUrl: string | null;
 		alt: string;
-		contentID: number;
 		contentType: ContentType;
-		uploadEnabled?: boolean;
+		field?: { input: number | undefined; onInput: (value: number) => void };
 	};
 
-	let {
-		pictureUrl,
-		alt,
-		contentID,
-		contentType,
-		uploadEnabled = $bindable(false)
-	}: Props = $props();
+	let { pictureUrl, alt, contentType, field }: Props = $props();
 
-	let input: HTMLInputElement | null = $state(null);
-	let image: HTMLImageElement | null = $state(null);
-
-	const handleClick = (e: Event): void => {
-		e.preventDefault();
-		input?.click();
-	};
+	let input = $state<HTMLInputElement | null>(null);
+	let uploaded = $state<Image | null>(null);
+	const src = $derived(
+		uploaded && uploaded.id === field?.input ? `/images/${uploaded.path}` : pictureUrl
+	);
 
 	const handleChange = async (): Promise<void> => {
-		if (!input?.files) {
-			return;
-		}
-		const file = input.files[0];
+		const file = input?.files?.[0];
 		if (!file) {
 			return;
 		}
 
-		const reader = new FileReader();
-		reader.addEventListener('load', function () {
-			image?.setAttribute('src', reader.result as string);
-		});
-		reader.readAsDataURL(file);
-
 		try {
-			await uploadImage(file);
+			const res = await uploadImage(file);
 			toast.success('Image uploaded successfully!');
+
+			const newImage: Image = await res.json();
+			uploaded = newImage;
+			field?.onInput(newImage.id);
 		} catch {
-			image = null;
 			toast.error('Unable to upload image');
 		}
 	};
 
-	const uploadImage = async (file: File): Promise<void> => {
+	const uploadImage = async (file: File): Promise<Response> => {
 		const formData = new FormData();
 		formData.append('image', file);
-		formData.append('contentID', String(contentID));
-		formData.append('contentType', contentType);
 
 		const res = await fetch('/_api/admin/images/upload', {
 			method: 'POST',
 			body: formData
 		});
+
 		if (!res.ok) {
 			throw new Error('Unable to upload image!');
 		}
+
+		return res;
 	};
 </script>
 
-<div class="relative">
-	<ContentPicture
-		class="peer h-24 w-24 max-w-fit md:h-56 md:w-56"
-		url={pictureUrl}
-		{contentType}
-		bind:img={image}
-		{alt}
-	/>
-
-	{#if uploadEnabled}
-		<Button
-			variant="outline"
-			size="icon"
-			class="invisible absolute right-1 bottom-1 cursor-pointer peer-hover:visible hover:visible"
-			onclick={handleClick}
-		>
-			<ImageUp />
-		</Button>
-
-		<input
-			id="img-file-input"
-			bind:this={input}
-			type="file"
-			onchange={handleChange}
-			accept="image/png, image/jpeg, image/gif, image/webp"
-			class="hidden"
+<div class="relative max-w-fit">
+	{#key src}
+		<ContentPicture
+			class="peer h-48 w-48 max-w-fit border border-input md:h-56 md:w-56"
+			{src}
+			{contentType}
+			{alt}
 		/>
-	{/if}
+	{/key}
+
+	<Button
+		variant="outline"
+		size="icon"
+		aria-label="Upload Image"
+		class="invisible absolute right-1 bottom-1 cursor-pointer peer-hover:visible hover:visible"
+		onclick={() => input?.click()}
+	>
+		<ImageUp />
+	</Button>
+
+	<input
+		bind:this={input}
+		type="file"
+		onchange={handleChange}
+		accept="image/png, image/jpeg, image/gif, image/webp"
+		class="hidden"
+	/>
 </div>

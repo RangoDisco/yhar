@@ -1,18 +1,18 @@
 import type { PageServerLoad } from './$types';
 import { API_URL } from '$app/env/private';
-import { fetcher } from '#lib/fetcher.js';
-import type { Paginated } from '#lib/types/pagination.js';
+import { fetcher } from '#lib/fetcher.ts';
+import type { Paginated } from '#lib/types/pagination.ts';
 import type {
-	Album,
-	Artist,
+	StatAlbum,
+	StatArtist,
 	AvgDailyScrobbles,
-	Scrobble,
+	StatScrobble,
 	TimelineResult,
 	TotalDistinctCount,
 	TotalScrobbleDurationAndCount,
-	Track
-} from '#lib/types/content.js';
-import { Period } from '#lib/types/period.js';
+	StatTrack
+} from '#lib/types/contentStats.ts';
+import { Period } from '#lib/types/period.ts';
 
 export const load: PageServerLoad = async ({ params, cookies }) => {
 	const { userID } = params;
@@ -20,19 +20,19 @@ export const load: PageServerLoad = async ({ params, cookies }) => {
 	// PERIOD DATA //
 	const getStreamedPeriodData = async (period: Period) => {
 		const [artists, albums, tracks] = await Promise.all([
-			fetcher<Paginated<Artist>>(
+			fetcher<Paginated<StatArtist>>(
 				`${API_URL}/users/${userID}/stats/artists/top?period=${period}&limit=8`,
 				'GET',
 				cookies,
 				null
 			),
-			fetcher<Paginated<Album>>(
+			fetcher<Paginated<StatAlbum>>(
 				`${API_URL}/users/${userID}/stats/albums/top?&period=${period}&limit=8`,
 				'GET',
 				cookies,
 				null
 			),
-			fetcher<Paginated<Track>>(
+			fetcher<Paginated<StatTrack>>(
 				`${API_URL}/users/${userID}/stats/tracks/top?period=${period}&limit=8`,
 				'GET',
 				cookies,
@@ -55,7 +55,7 @@ export const load: PageServerLoad = async ({ params, cookies }) => {
 				cookies,
 				null
 			),
-			fetcher<Paginated<Scrobble>>(
+			fetcher<Paginated<StatScrobble>>(
 				`${API_URL}/users/${userID}/scrobbles/history?period=overall&page=1`,
 				'GET',
 				cookies,

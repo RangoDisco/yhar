@@ -1,20 +1,20 @@
 import type { PageServerLoad } from './$types';
-import { fetcher } from '#lib/fetcher.js';
+import { fetcher } from '#lib/fetcher.ts';
 import { API_URL } from '$app/env/private';
-import type { Paginated } from '#lib/types/pagination.js';
-import type { Scrobble, Track, TimelineResult } from '#lib/types/content.js';
+import type { Paginated } from '#lib/types/pagination.ts';
+import type { StatScrobble, StatTrack, TimelineResult } from '#lib/types/contentStats.ts';
 
 export const load: PageServerLoad = async ({ params, cookies, locals }) => {
 	const { userID, trackID } = params;
 
-	const tracks = await fetcher<Paginated<Track>>(
+	const tracks = await fetcher<Paginated<StatTrack>>(
 		`${API_URL}/users/${userID}/stats/tracks/top?period=overall&tracks=${trackID}&limit=1`,
 		'GET',
 		cookies,
 		null
 	);
 
-	const history = await fetcher<Paginated<Scrobble>>(
+	const history = await fetcher<Paginated<StatScrobble>>(
 		`${API_URL}/users/${userID}/scrobbles/history?tracks=${trackID}&period=overall&limit=8`,
 		'GET',
 		cookies,

@@ -1,12 +1,12 @@
 <script lang="ts">
 	import ContentListWrapper from '#lib/components/top/ContentListWrapper.svelte';
 	import HistoryListItem from '#lib/components/top/tracks/HistoryListItem.svelte';
-	import type { Scrobble } from '#lib/types/content.ts';
+	import type { StatScrobble } from '#lib/types/contentStats.ts';
 	import { toast } from 'svelte-sonner';
 	import type { ResolvedPathname } from '$app/types';
 
 	type Props = {
-		scrobbles: Scrobble[];
+		scrobbles: StatScrobble[];
 		url: ResolvedPathname | null;
 		parentType: 'artists' | 'albums';
 		shouldShowDeleteButton?: boolean;

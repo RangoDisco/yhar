@@ -3,7 +3,7 @@
 	import type { ComponentProps } from 'svelte';
 	import ModeToggler from '#lib/components/ModeToggler.svelte';
 	import Logout from '@lucide/svelte/icons/log-out';
-	import ContentSearch from '#lib/components/ContentSearch.svelte';
+	import ContentSearch from '#lib/components/contentSearch/ContentSearch.svelte';
 	import { resolve } from '$app/paths';
 
 	type NavProps = {

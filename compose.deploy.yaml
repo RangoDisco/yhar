@@ -1,7 +1,6 @@
 services:
   database:
     image: postgres:latest
-    ports: [ "54020:5432" ]
     expose:
       - 5432
     environment:

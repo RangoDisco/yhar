@@ -29,9 +29,6 @@ importers:
       jwt-decode:
         specifier: ^4.0.0
         version: 4.0.0
-      valibot:
-        specifier: ^1.6.0
-        version: 1.6.0(typescript@6.0.3)
     devDependencies:
       '@eslint/compat':
         specifier: ^2.1.1
@@ -39,6 +36,9 @@ importers:
       '@eslint/js':
         specifier: ^10.0.1
         version: 10.0.1(eslint@10.17.0(jiti@2.7.0))
+      '@formisch/svelte':
+        specifier: ^1.2.0
+        version: 1.2.0(svelte@5.61.1(@typescript-eslint/types@8.76.0))(typescript@6.0.3)(valibot@1.6.0(typescript@6.0.3))
       '@internationalized/date':
         specifier: ^3.12.4
         version: 3.12.4
@@ -135,6 +135,9 @@ importers:
       typescript-eslint:
         specifier: ^8.76.0
         version: 8.76.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3)
+      valibot:
+        specifier: ^1.6.0
+        version: 1.6.0(typescript@6.0.3)
       vite:
         specifier: ^8.4.4
         version: 8.4.4(@types/node@26.6.12)(esbuild@0.27.2)(jiti@2.7.0)
@@ -365,6 +368,16 @@ packages:
 
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
+
+  '@formisch/svelte@1.2.0':
+    resolution: {integrity: sha512-qLBQjTc8FdLE8i7V9rQ+cLGfPGpl3jRJ1JhfWyKoNi0tSrI+6jmAVH1RoN1BB2mCEghM0ROcIMAD4Bpd8OhcvA==}
+    peerDependencies:
+      svelte: '>=5.29 <6'
+      typescript: '>=5 <8'
+      valibot: '>=1.4.1 <2'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -1916,6 +1929,13 @@ snapshots:
       '@floating-ui/utils': 0.2.12
 
   '@floating-ui/utils@0.2.12': {}
+
+  '@formisch/svelte@1.2.0(svelte@5.61.1(@typescript-eslint/types@8.76.0))(typescript@6.0.3)(valibot@1.6.0(typescript@6.0.3))':
+    dependencies:
+      svelte: 5.61.1(@typescript-eslint/types@8.76.0)
+      valibot: 1.6.0(typescript@6.0.3)
+    optionalDependencies:
+      typescript: 6.0.3
 
   '@humanfs/core@0.19.2':
     dependencies:

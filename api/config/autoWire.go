@@ -82,8 +82,8 @@ func AutoWire(db *gorm.DB, env *Env) (*Repositories, *Services, *Handlers, *Poll
 
 	imageService := services.NewImageService(repos.Image)
 	authService := services.NewAuthService(repos.User, repos.Role, env.JWTSecret, env.RefreshSecret)
-	albumService := services.NewAlbumService(repos.Album, imageService)
 	artistService := services.NewArtistService(repos.Artist, imageService)
+	albumService := services.NewAlbumService(repos.Album, artistService, imageService)
 	metaService := services.NewMetadataService(pvds)
 	trackService := services.NewTrackService(repos.Track)
 	userService := services.NewUserService(repos.User, repos.Role)

@@ -6,6 +6,7 @@ import (
 	"fmt"
 
 	"github.com/rangodisco/yhar/api/dto/request"
+	"github.com/rangodisco/yhar/api/dto/response"
 	"github.com/rangodisco/yhar/api/models"
 	"github.com/rangodisco/yhar/api/providers"
 	"github.com/rangodisco/yhar/api/repositories"
@@ -13,14 +14,16 @@ import (
 )
 
 type AlbumService struct {
-	repo  *repositories.AlbumRepository
-	image *ImageService
+	repo    *repositories.AlbumRepository
+	artists *ArtistService
+	image   *ImageService
 }
 
-func NewAlbumService(repo *repositories.AlbumRepository, image *ImageService) *AlbumService {
+func NewAlbumService(repo *repositories.AlbumRepository, artists *ArtistService, image *ImageService) *AlbumService {
 	return &AlbumService{
-		repo:  repo,
-		image: image,
+		repo:    repo,
+		artists: artists,
+		image:   image,
 	}
 }
 
@@ -66,12 +69,31 @@ func (s *AlbumService) GetOrCreateAlbum(ctx context.Context, info providers.Albu
 }
 
 // GetByID finds a models.Album by ID
-func (s *AlbumService) GetByID(ctx context.Context, id int64) (*models.Album, error) {
-	return s.repo.FindOneByID(ctx, id, "Artists.Picture", "Picture")
+func (s *AlbumService) GetByID(ctx context.Context, id int64) (*response.Album, error) {
+	album, err := s.repo.FindOneByID(ctx, id, "Artists.Picture", "Picture")
+	if err != nil {
+		return nil, err
+	}
+
+	return response.NewAlbum(album), nil
+}
+
+func (s *AlbumService) GetByIDs(ctx context.Context, ids []int64) ([]response.Album, error) {
+	albums, err := s.repo.FindByIDs(ctx, ids)
+	if err != nil {
+		return nil, err
+	}
+
+	var res []response.Album
+	for _, a := range albums {
+		res = append(res, *response.NewAlbum(&a))
+	}
+
+	return res, nil
 }
 
 // Update partially updates a models.Album with given dto.UpdateAlbumInput
-func (s *AlbumService) Update(ctx context.Context, a *models.Album, input request.UpdateAlbumInput) (*models.Album, error) {
+func (s *AlbumService) Update(ctx context.Context, id int64, input request.UpdateAlbumInput) (*models.Album, error) {
 	updates := make(map[string]any)
 
 	if input.Title != nil {
@@ -82,12 +104,33 @@ func (s *AlbumService) Update(ctx context.Context, a *models.Album, input reques
 		updates["picture_id"] = *input.ImageID
 	}
 
-	err := s.repo.Update(ctx, a.ID, updates)
-	if err != nil {
-		return nil, fmt.Errorf("unable to update album: %w", err)
+	if input.MusicBrainzID != nil {
+		updates["music_brainz_id"] = *input.MusicBrainzID
 	}
 
-	updated, err := s.repo.FindOneByID(ctx, a.ID, "Picture")
+	if input.Type != "" {
+		updates["type"] = input.Type
+	}
+
+	var err error
+
+	if input.ArtistIDs == nil {
+		err = s.repo.Update(ctx, id, updates)
+	} else {
+		var artists []models.Artist
+		artists, err = s.artists.GetByIDs(ctx, input.ArtistIDs)
+		if err != nil {
+			return nil, fmt.Errorf("unable to fetch artists: %w", err)
+		}
+
+		err = s.repo.UpdateRelation(ctx, &models.Album{ID: id}, id, updates, "Artists", artists)
+	}
+
+	if err != nil {
+		return nil, fmt.Errorf("unable to update album relation: %w", err)
+	}
+
+	updated, err := s.repo.FindOneByID(ctx, id, "Picture")
 	if err != nil {
 		return nil, fmt.Errorf("unable to find updated row from db: %w", err)
 	}

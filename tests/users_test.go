@@ -8,7 +8,7 @@ import (
 	"testing"
 
 	"github.com/rangodisco/yhar/api/common"
-	"github.com/rangodisco/yhar/api/handlers"
+	"github.com/rangodisco/yhar/api/dto/response"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -23,21 +23,18 @@ func TestGetUser(t *testing.T) {
 		w := doRequest(t, router, http.MethodGet, fmt.Sprintf("/api/users/me"), nil)
 		assert.Equal(t, http.StatusOK, w.Code)
 
-		var result common.APIResponse[handlers.GetUserResponse]
+		var result common.APIResponse[response.User]
 		body, err := io.ReadAll(w.Body)
 		assert.NoError(t, err)
 
 		err = json.Unmarshal(body, &result)
 
-		assert.Equal(t, privateUser.ID, result.Data.User.ID)
+		assert.Equal(t, privateUser.ID, result.Data.ID)
 	})
 
-	// For future reference
-	// TODO: implement get user data by id
 	t.Run("User getting an other user data by its ID", func(t *testing.T) {
 		router := SetupRouter(t, db, &privateUser)
 		w := doRequest(t, router, http.MethodGet, fmt.Sprintf("/api/users/%d", publicUser.ID), nil)
-		// Route is yet to be implemented
-		assert.Equal(t, http.StatusNotFound, w.Code)
+		assert.Equal(t, http.StatusOK, w.Code)
 	})
 }

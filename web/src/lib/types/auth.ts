@@ -3,10 +3,9 @@ export type LoginResponse = {
 	refresh_token: string;
 };
 
-export type GetMeResponse = {
-	user: {
-		id: string;
-	};
+export type UserResponse = {
+	id: number;
+	username: string;
 };
 
 export type TokenUser = {

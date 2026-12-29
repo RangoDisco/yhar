@@ -4,12 +4,17 @@
 	import * as Sidebar from '#lib/components/ui/sidebar/index.ts';
 	import * as Tabs from '#lib/components/ui/tabs/index.ts';
 	import { Spinner } from '#lib/components/ui/spinner/index.ts';
-	import { page } from '$app/state';
 
 	import Search from '@lucide/svelte/icons/search';
 	import ContentPicture from '#lib/components/ContentPicture.svelte';
 	import { useSidebar } from '#lib/components/ui/sidebar/index.ts';
 	import { createContentSearch } from '#lib/components/contentSearch/content-search.svelte.ts';
+
+	type Props = {
+		userID: number;
+	};
+
+	let { userID }: Props = $props();
 
 	const contentSearch = createContentSearch({});
 	let open = $state(false);
@@ -104,7 +109,7 @@
 				<Command.Group heading="Results">
 					{#each contentSearch.results as result (`${result.contentType}-${result.contentID}`)}
 						<Command.LinkItem
-							href={`/users/${page.params.userID}/top/${result.contentType}/${result.contentID}`}
+							href={`/users/${userID}/top/${result.contentType}/${result.contentID}`}
 							class="max-h-14 cursor-pointer"
 							value={result.contentID}
 							onclick={handleNav}

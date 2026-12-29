@@ -8,6 +8,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/rangodisco/yhar/api/common"
 	"github.com/rangodisco/yhar/api/dto/request"
+	"github.com/rangodisco/yhar/api/models"
 	"github.com/rangodisco/yhar/api/services"
 )
 
@@ -51,7 +52,7 @@ func CheckUserPrivacy(service *services.UserService) gin.HandlerFunc {
 		}
 
 		// Only allow public profiles to be seen by other users
-		if !u.IsPublic {
+		if !u.IsPublic && (currentUser == nil || currentUser.Role.Name != models.RoleAdmin) {
 			common.RespondWithError(c, http.StatusNotFound, errors.New("user is private"), "User not found")
 			return
 		}

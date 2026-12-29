@@ -120,7 +120,7 @@ func AutoWire(db *gorm.DB, env *Env) (*Repositories, *Services, *Handlers, *Poll
 		Health:        handlers.NewHealthHandler(),
 		Image:         handlers.NewImageHandler(svs.Image),
 		Parameter:     handlers.NewParameterHandler(svs.Parameter),
-		User:          handlers.NewUserHandler(svs.Auth),
+		User:          handlers.NewUserHandler(svs.Auth, svs.User),
 		Scrobble:      handlers.NewScrobbleHandler(plrs.Subsonic, svs.Scrobble),
 		ScrobbleStats: handlers.NewScrobbleStatsHandler(svs.ScrobbleStats),
 		Search:        handlers.NewSearchHandler(svs.Search),

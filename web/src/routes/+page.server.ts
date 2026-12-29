@@ -2,7 +2,7 @@ import type { PageServerLoad } from './$types';
 import { fetcher } from '#lib/fetcher.js';
 import { API_URL } from '$app/env/private';
 import { redirect } from '@sveltejs/kit';
-import type { GetMeResponse } from '#lib/types/auth.ts';
+import type { UserResponse } from '#lib/types/auth.ts';
 import type { SetupResponse } from '#lib/types/parameter.ts';
 
 export const load: PageServerLoad = async ({ cookies }) => {
@@ -18,8 +18,8 @@ export const load: PageServerLoad = async ({ cookies }) => {
 
 	if (cookies.get('access_token')) {
 		// Get current user and redirect to their profile
-		const response = await fetcher<GetMeResponse>(`${API_URL}/users/me`, 'GET', cookies, null);
-		const userID = response.user.id;
+		const response = await fetcher<UserResponse>(`${API_URL}/users/me`, 'GET', cookies, null);
+		const userID = response.id;
 
 		redirect(302, `/users/${userID}/top`);
 	}

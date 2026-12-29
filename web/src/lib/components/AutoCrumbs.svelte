@@ -1,3 +1,4 @@
+<!--I highly dislike this component TODO: refactor-->
 <script lang="ts">
 	import { page } from '$app/state';
 	import {
@@ -13,7 +14,9 @@
 		href: string | null;
 		label: string;
 	};
-	const base = `/users/${page.data.user?.id}`;
+
+	const user = $derived(page.data.targetUser ?? page.data.user);
+	const base = $derived(`/users/${user?.id}`);
 
 	const items = $derived.by(() => {
 		const parts = page.url.pathname.split('/').filter(Boolean);
@@ -21,7 +24,7 @@
 			{ href: '/', label: 'Stats' },
 			{
 				href: `${base}/top`,
-				label: page.data.user?.username
+				label: user?.username
 			}
 		];
 
@@ -54,6 +57,21 @@
 						break;
 				}
 			}
+		}
+
+		if (page.route.id?.endsWith('/edit')) {
+			const [type, id] = parts;
+			result.push(
+				{
+					href: `${base}/top/${type}`,
+					label: `${type.charAt(0).toUpperCase()}${type.slice(1)}`
+				},
+				{
+					href: `${base}/top/${type}/${id}`,
+					label: type === 'albums' ? page.data.album.title : page.data.artist.name
+				},
+				{ href: page.url.pathname, label: 'Edit' }
+			);
 		}
 
 		return result;

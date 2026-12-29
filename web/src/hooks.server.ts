@@ -1,4 +1,4 @@
-import { error } from '@sveltejs/kit';
+import { error, redirect } from '@sveltejs/kit';
 import type { Handle } from '@sveltejs/kit/hooks';
 import { jwtDecode } from 'jwt-decode';
 import type { TokenUser } from '#lib/types/auth.ts';
@@ -14,6 +14,12 @@ export const handle = (async ({ event, resolve }) => {
 		}
 
 		event.locals.user = user;
+	}
+
+	if (event.route.id?.includes('/(admin)')) {
+		if (event.locals.user?.role !== 'ADMIN') {
+			redirect(302, '/');
+		}
 	}
 
 	return resolve(event);

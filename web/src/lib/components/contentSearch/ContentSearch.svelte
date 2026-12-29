@@ -4,24 +4,16 @@
 	import * as Sidebar from '#lib/components/ui/sidebar/index.ts';
 	import * as Tabs from '#lib/components/ui/tabs/index.ts';
 	import { Spinner } from '#lib/components/ui/spinner/index.ts';
-	import type { SearchResult } from '#lib/types/content.ts';
-	import { debounce } from '#lib/utils.ts';
 	import { page } from '$app/state';
 
 	import Search from '@lucide/svelte/icons/search';
 	import ContentPicture from '#lib/components/ContentPicture.svelte';
-	import type { Paginated } from '#lib/types/pagination.ts';
 	import { useSidebar } from '#lib/components/ui/sidebar/index.ts';
+	import { createContentSearch } from '#lib/components/contentSearch/content-search.svelte.ts';
 
+	const contentSearch = createContentSearch({});
 	let open = $state(false);
 	let searchQuery = $state('');
-	let contentType: string = $state('');
-	let results: SearchResult[] | null = $state(null);
-	let isLoading = $state(false);
-	let isLoadingMore = $state(false);
-	let hasError = $state(false);
-	let hasNextPage = $state(false);
-	let currentPage = $state(1);
 	let bottomListRef: HTMLDivElement | null = $state(null);
 	let { setOpenMobile } = useSidebar();
 
@@ -37,72 +29,23 @@
 		open = false;
 	};
 
-	const fetchPage = async (query: string, page: number, type: string = '') => {
-		isLoadingMore = true;
-		contentType = '';
-
-		let url = `/_api/contents/search?value=${query}&page=${page}`;
-		if (type) {
-			url += `&type=${type}`;
-		}
-
-		const res = await fetch(url);
-		if (!res.ok) {
-			hasError = true;
-			isLoadingMore = false;
-			return;
-		}
-
-		const json: Paginated<SearchResult> = await res.json();
-		if (!results) {
-			results = json.results;
-		} else {
-			results = [...results, ...json.results];
-		}
-
-		contentType = type;
-		hasNextPage = json.pagination.has_next_page;
-		isLoadingMore = false;
-	};
-
-	const handleSearch = debounce(async (query: string, type: string) => {
-		isLoading = true;
-		results = null;
-		hasError = false;
-		currentPage = 1;
-
-		if (query === '') {
-			isLoading = false;
-			return;
-		}
-
-		await fetchPage(query, currentPage, type);
-		isLoading = false;
-	}, 300);
-
 	// EFFECTS
 	$effect(() => {
 		if (!open) {
 			searchQuery = '';
-			contentType = '';
-			results = null;
-			hasNextPage = false;
-			currentPage = 1;
+			contentSearch.reset();
 			bottomListRef = null;
-			isLoading = false;
-			isLoadingMore = false;
 		}
 	});
 
 	$effect(() => {
-		if (!bottomListRef || !hasNextPage || isLoading || isLoadingMore) {
+		if (!bottomListRef || !contentSearch.hasNextPage || contentSearch.isLoading) {
 			return;
 		}
 
 		const observer = new IntersectionObserver(async (entries) => {
 			if (entries[0].isIntersecting) {
-				currentPage += 1;
-				await fetchPage(searchQuery, currentPage);
+				await contentSearch.fetchNextPage();
 			}
 		});
 
@@ -132,15 +75,15 @@
 		<Command.Input
 			placeholder="Search..."
 			bind:value={searchQuery}
-			oninput={(e) => handleSearch(e.currentTarget.value)}
+			oninput={(e) => contentSearch.handle(e.currentTarget.value)}
 		/>
 		<Command.List class="max-h-100">
-			{#if (results && results.length > 0) || isLoading}
+			{#if (contentSearch.results && contentSearch.results.length > 0) || contentSearch.isLoading}
 				<Tabs.Root
-					value={contentType}
+					value={contentSearch.activeType}
 					class="mt-3 w-full px-2"
 					activationMode="manual"
-					onValueChange={(value) => handleSearch(searchQuery, value)}
+					onValueChange={(value) => contentSearch.handle(searchQuery, value)}
 				>
 					<Tabs.List>
 						<Tabs.Trigger value="">All</Tabs.Trigger>
@@ -151,15 +94,15 @@
 				</Tabs.Root>
 			{/if}
 
-			{#if isLoading}
+			{#if contentSearch.isLoading}
 				<div class="flex items-center justify-center p-4">
 					<Spinner />
 				</div>
 			{/if}
 
-			{#if !isLoading && results && results.length > 0}
+			{#if !contentSearch.isLoading && contentSearch.results && contentSearch.results.length > 0}
 				<Command.Group heading="Results">
-					{#each results as result (`${result.contentType}-${result.contentID}`)}
+					{#each contentSearch.results as result (`${result.contentType}-${result.contentID}`)}
 						<Command.LinkItem
 							href={`/users/${page.params.userID}/top/${result.contentType}/${result.contentID}`}
 							class="max-h-14 cursor-pointer"
@@ -168,7 +111,7 @@
 						>
 							<ContentPicture
 								class="h-8 min-w-8"
-								url={`/images/${result.path}`}
+								src={`/images/${result.path}`}
 								contentType={result.contentType}
 								alt={result.title}
 							/>
@@ -182,15 +125,15 @@
 					{/each}
 					<div bind:this={bottomListRef}></div>
 
-					{#if isLoadingMore}
+					{#if contentSearch.isLoadingMore}
 						<div class="flex items-center justify-center p-4">
 							<Spinner />
 						</div>
 					{/if}
 				</Command.Group>
-			{:else if hasError}
+			{:else if contentSearch.hasError}
 				<Command.Empty color="red">An error occurred.</Command.Empty>
-			{:else if results && results.length === 0}
+			{:else if contentSearch.results && contentSearch.results.length === 0}
 				<Command.Empty>No results found.</Command.Empty>
 			{/if}
 		</Command.List>

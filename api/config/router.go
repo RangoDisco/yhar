@@ -46,7 +46,7 @@ func SetupRouter(
 	auth := api.Group("/auth")
 	auth.POST("/login", authLimiter, h.Auth.Login)
 	auth.POST("/refresh", authLimiter, h.Auth.Refresh)
-	auth.POST("/register-first", h.Auth.RegisterFirstUser)
+	auth.POST("/register-first", authLimiter, h.Auth.RegisterFirstUser)
 
 	protected := api.Group("/")
 	protected.Use(authMiddleware)

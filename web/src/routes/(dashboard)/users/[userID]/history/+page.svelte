@@ -11,7 +11,7 @@
 <SvelteHead title="History" description="Listening history." />
 <HistoryList scrobbles={data.history.results} url={null} parentType="artists" />
 <Paginator
-	totalCount={data.history.pagination.total_count}
+	totalCount={data.history.pagination.totalCount}
 	page={currentPage}
 	perPage={data.history.results.length}
 />

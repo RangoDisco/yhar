@@ -50,7 +50,7 @@ func (r *StatsRepository) FindTopArtistsForUser(ctx context.Context, params *Sta
 	}
 
 	err = query.Select("ar.id AS id, ar.name AS name, ar.music_brainz_id as music_brainz_id, COUNT(scrobbles.id) AS scrobble_count, " +
-		"i.path AS \"picturePath\", i.type AS \"pictureType\"").
+		"i.path AS \"imagePath\"").
 		Joins("LEFT JOIN images i ON i.id = ar.picture_id").
 		Group("ar.id, ar.name, i.path, i.type").
 		Order("scrobble_count DESC").
@@ -83,10 +83,10 @@ func (r *StatsRepository) FindTopAlbumsForUser(ctx context.Context, params *Stat
 	}
 
 	err = query.Select("al.id as id, al.title as title, al.music_brainz_id as music_brainz_id, " +
-		"i.path AS \"picturePath\", i.type AS \"pictureType\", " +
+		"i.path AS \"imagePath\", " +
 		"COUNT(DISTINCT scrobbles.id) AS scrobble_count, " +
 		"JSON_AGG(DISTINCT jsonb_build_object('id', ar_al.id, 'name', ar_al.name, " +
-		"'picturePath', ari.path, 'pictureType', ari.type)) as artists").
+		"'imagePath', ari.path)) as artists").
 		Joins("LEFT JOIN images i ON i.id = al.picture_id").
 		Joins("JOIN artist_albums aral ON aral.album_id = al.id").
 		Joins("JOIN artists ar_al ON ar_al.id = aral.artist_id").
@@ -125,11 +125,11 @@ func (r *StatsRepository) FindTopTracksForUser(ctx context.Context, params *Stat
 	}
 
 	err = query.Select("tr.id as id, tr.title as title, tr.music_brainz_id as music_brainz_id, " +
-		"i.path AS \"picturePath\", i.type AS \"pictureType\", " +
-		"jsonb_build_object('id', al.id, 'title', al.title, 'picturePath', i.path, 'pictureType', i.type) as album, " +
+		"i.path AS \"imagePath\", " +
+		"jsonb_build_object('id', al.id, 'title', al.title, 'imagePath', i.path) as album, " +
 		"COUNT(DISTINCT scrobbles.id) AS scrobble_count, " +
 		"JSON_AGG(DISTINCT jsonb_build_object('id', ar.id, 'name', ar.name, " +
-		"'picturePath', ari.path, 'pictureType', ari.type)) as artists").
+		"'imagePath', ari.path)) as artists").
 		Joins("LEFT JOIN images i ON i.id = al.picture_id").
 		Joins("LEFT JOIN images ari ON ari.id = ar.picture_id").
 		Group("tr.id, tr.title, tr.music_brainz_id, al.id, i.path, i.type").
@@ -163,11 +163,11 @@ func (r *StatsRepository) FindByUserID(ctx context.Context, params *StatsQueryPa
 
 	err = query.Select("scrobbles.id as id, scrobbles.scrobbled_at as scrobbled_at, " +
 		"json_build_object('id', tr.id, 'title', tr.title, " +
-		"'picturePath', i.path, " +
+		"'imagePath', i.path, " +
 		"'album', jsonb_build_object('id', al.id, 'title', al.title, " +
-		"'picturePath', i.path), " +
+		"'imagePath', i.path), " +
 		"'artists', JSON_AGG(DISTINCT jsonb_build_object('id', ar.id, 'name', ar.name, " +
-		"'picturePath', ari.path))) as track").
+		"'imagePath', ari.path))) as track").
 		Joins("JOIN albums al ON al.id = tr.album_id").
 		Joins("LEFT JOIN images i ON i.id = al.picture_id").
 		Joins("LEFT JOIN images ari ON ari.id = ar.picture_id").

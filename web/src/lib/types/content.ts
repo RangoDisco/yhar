@@ -12,7 +12,7 @@ export type Album = {
 	title: string;
 	type: AlbumType;
 	artists: Artist[];
-	picture: Image | null;
+	image: Image | null;
 	musicBrainzID: string | null;
 	createdAt: Date;
 	updatedAt: Date;
@@ -22,7 +22,7 @@ export type Artist = {
 	id: number;
 	name: string;
 	musicBrainzID: string | null;
-	picture: Image | null;
+	image: Image | null;
 	createdAt: Date;
 	updatedAt: Date;
 };

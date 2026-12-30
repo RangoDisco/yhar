@@ -28,14 +28,14 @@
 					index={firstIndex + i}
 					title={track.title}
 					parents={track.artists}
-					pictureUrl={`/images/${track.picturePath}`}
-					scrobbleCount={track.scrobble_count}
+					pictureUrl={`/images/${track.imagePath}`}
+					scrobbleCount={track.scrobbleCount}
 					parentType="artists"
 					contentType="tracks"
 				/>
 			{/each}
 			<Paginator
-				totalCount={data.tracks.pagination.total_count}
+				totalCount={data.tracks.pagination.totalCount}
 				page={currentPage}
 				perPage={PER_PAGE}
 			/>

@@ -34,7 +34,7 @@
 							<div class="flex items-center gap-3 rounded-lg border p-2">
 								<ContentPicture
 									class="h-9 w-9 shrink-0"
-									src={ar?.picture?.path ? `/images/${ar.picture.path}` : null}
+									src={ar?.image?.path ? `/images/${ar.image.path}` : null}
 									alt={ar?.name ?? 'Artist'}
 									contentType="artists"
 								/>

@@ -4,7 +4,7 @@ import { AlbumType } from '#lib/types/content.ts';
 export type ArtistMetadata = {
 	id: number;
 	name: string;
-	picture: {
+	image: {
 		path: string;
 	} | null;
 };

@@ -1,34 +1,34 @@
 export type StatArtist = {
 	id: string;
 	name: string;
-	music_brainz_id: string | null;
-	scrobble_count: number | null;
-	picturePath: string | null;
+	musicBrainzID: string | null;
+	scrobbleCount: number | null;
+	imagePath: string | null;
 };
 
 export type StatAlbum = {
 	id: string;
-	music_brainz_id: string | null;
+	musicBrainzID: string | null;
 	title: string;
-	scrobble_count: number | null;
+	scrobbleCount: number | null;
 	artists: StatArtist[] | null;
-	picturePath: string | null;
+	imagePath: string | null;
 };
 
 export type StatScrobble = {
 	id: string;
-	scrobbled_at: Date;
+	scrobbledAt: Date;
 	track: StatTrack;
 };
 
 export type StatTrack = {
 	id: string;
 	title: string;
-	music_brainz_id: string | null;
+	musicBrainzID: string | null;
 	artists: StatArtist[] | null;
 	album: StatAlbum;
-	scrobble_count: number;
-	picturePath: string | null;
+	scrobbleCount: number;
+	imagePath: string | null;
 };
 
 export type TimelineResult = {

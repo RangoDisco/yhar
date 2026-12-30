@@ -10,7 +10,7 @@ type Artist struct {
 	ID            int64     `json:"id"`
 	Name          string    `json:"name"`
 	MusicBrainzID *string   `json:"musicBrainzID"`
-	Image         *Image    `json:"picture"`
+	Image         *Image    `json:"image"`
 	CreatedAt     time.Time `json:"createdAt"`
 	UpdatedAt     time.Time `json:"updatedAt"`
 }

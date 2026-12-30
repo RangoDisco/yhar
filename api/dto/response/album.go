@@ -11,7 +11,7 @@ type Album struct {
 	Title         string           `json:"title"`
 	Type          models.AlbumType `json:"type"`
 	Artists       []Artist         `json:"artists"`
-	Picture       *Image           `json:"picture"`
+	Image         *Image           `json:"image"`
 	MusicBrainzID *string          `json:"musicBrainzID"`
 	CreatedAt     time.Time        `json:"createdAt"`
 	UpdatedAt     time.Time        `json:"updatedAt"`
@@ -32,7 +32,7 @@ func NewAlbum(album *models.Album) *Album {
 		ID:            album.ID,
 		Title:         album.Title,
 		Type:          album.Type,
-		Picture:       image,
+		Image:         image,
 		Artists:       artists,
 		MusicBrainzID: album.MusicBrainzID,
 		CreatedAt:     album.CreatedAt,

@@ -7,33 +7,33 @@ import (
 type TopArtistResult struct {
 	ID            int64   `json:"id"`
 	Name          string  `json:"name"`
-	MusicBrainzID *string `json:"music_brainz_id,omitempty"`
-	ScrobbleCount *int    `json:"scrobble_count,omitempty"` // could sometimes be nil/0 when used in some queries
-	PicturePath   string  `json:"picturePath" gorm:"column:picturePath"`
+	MusicBrainzID *string `json:"musicBrainzID,omitempty"`
+	ScrobbleCount *int    `json:"scrobbleCount,omitempty"` // could sometimes be nil/0 when used in some queries
+	ImagePath     string  `json:"imagePath" gorm:"column:imagePath"`
 }
 
 type TopAlbumResult struct {
 	ID            int64             `json:"id"`
 	Title         string            `json:"title"`
 	Artists       []TopArtistResult `json:"artists" gorm:"serializer:json"`
-	MusicBrainzID *string           `json:"music_brainz_id,omitempty"`
-	ScrobbleCount *int              `json:"scrobble_count,omitempty"` // could sometimes be nil/0 when used in some queries
-	PicturePath   string            `json:"picturePath" gorm:"column:picturePath"`
+	MusicBrainzID *string           `json:"musicBrainzID,omitempty"`
+	ScrobbleCount *int              `json:"scrobbleCount,omitempty"` // could sometimes be nil/0 when used in some queries
+	ImagePath     string            `json:"imagePath" gorm:"column:imagePath"`
 }
 
 type TrackResult struct {
 	ID            int64             `json:"id"`
 	Title         string            `json:"title"`
-	MusicBrainzID *string           `json:"music_brainz_id,omitempty"`
+	MusicBrainzID *string           `json:"musicBrainzID,omitempty"`
 	Artists       []TopArtistResult `json:"artists" gorm:"serializer:json"`
 	Album         TopAlbumResult    `json:"album" gorm:"serializer:json"`
-	ScrobbleCount *int              `json:"scrobble_count,omitempty"` // could be nil in the history query
-	PicturePath   string            `json:"picturePath" gorm:"column:picturePath"`
+	ScrobbleCount *int              `json:"scrobbleCount,omitempty"` // could be nil in the history query
+	ImagePath     string            `json:"imagePath" gorm:"column:imagePath"`
 }
 
 type HistoryResult struct {
 	ID          int64       `json:"id"`
-	ScrobbledAt time.Time   `json:"scrobbled_at"`
+	ScrobbledAt time.Time   `json:"scrobbledAt"`
 	Track       TrackResult `json:"track" gorm:"serializer:json"`
 }
 

@@ -22,8 +22,8 @@ type PaginatedResponse[T any] struct {
 }
 
 type Pagination struct {
-	TotalCount  int64 `json:"total_count"`
-	HasNextPage bool  `json:"has_next_page"`
+	TotalCount  int64 `json:"totalCount"`
+	HasNextPage bool  `json:"hasNextPage"`
 }
 
 func RespondWithError(c *gin.Context, statusCode int, err error, message string) {

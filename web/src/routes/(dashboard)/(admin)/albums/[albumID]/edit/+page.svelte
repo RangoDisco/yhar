@@ -37,7 +37,7 @@
 	// svelte-ignore state_referenced_locally
 	let selectedArtists = $state<ArtistMetadata[]>(data.album.artists);
 	let artistPickerOpen = $state(false);
-	let pictureUrl = $derived(data.album.picture?.path);
+	let pictureUrl = $derived(data.album.image?.path);
 	let submitError = $state<string | null>(null);
 
 	// It's ok, we want to reference it only at mount.
@@ -47,7 +47,7 @@
 		initialInput: {
 			title: data.album.title,
 			musicbrainzID: data.album.musicBrainzID ?? undefined,
-			imageID: data.album.picture?.id,
+			imageID: data.album.image?.id,
 			type: data.album.type,
 			artistIDs:
 				data.album.artists.length > 0 ? data.album.artists?.map((artist) => artist?.id) : []
@@ -159,7 +159,7 @@
 					addArtist({
 						id: Number(res.contentID),
 						name: res.title,
-						picture: { path: res.path }
+						image: { path: res.path }
 					})}
 			/>
 

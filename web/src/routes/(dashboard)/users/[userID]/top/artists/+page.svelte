@@ -29,14 +29,14 @@
 					contentID={artist.id}
 					title={artist.name}
 					parents={[]}
-					pictureUrl={`/images/${artist.picturePath}`}
-					scrobbleCount={artist.scrobble_count}
+					pictureUrl={`/images/${artist.imagePath}`}
+					scrobbleCount={artist.scrobbleCount}
 					parentType={null}
 					contentType="artists"
 				/>
 			{/each}
 			<Paginator
-				totalCount={data.artists.pagination.total_count}
+				totalCount={data.artists.pagination.totalCount}
 				page={currentPage}
 				perPage={PER_PAGE}
 			/>

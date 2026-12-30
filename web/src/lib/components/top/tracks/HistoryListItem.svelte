@@ -26,7 +26,7 @@
 	<div class="flex w-full min-w-0 items-center gap-4">
 		<ContentPicture
 			class="w-12"
-			src={`/images/${scrobble.track.picturePath}`}
+			src={`/images/${scrobble.track.imagePath}`}
 			alt={`${scrobble.track.title}`}
 			contentType="tracks"
 		/>
@@ -65,11 +65,11 @@
 			<Tooltip.Root>
 				<Tooltip.Trigger>
 					<p class="text-sm whitespace-nowrap text-muted-foreground">
-						{dayjs(scrobble.scrobbled_at).fromNow()}
+						{dayjs(scrobble.scrobbledAt).fromNow()}
 					</p>
 				</Tooltip.Trigger>
 				<Tooltip.Content>
-					<p class="text-sm">{dayjs(scrobble.scrobbled_at).format('YYYY-MM-DD HH:mm ')}</p>
+					<p class="text-sm">{dayjs(scrobble.scrobbledAt).format('YYYY-MM-DD HH:mm ')}</p>
 				</Tooltip.Content>
 			</Tooltip.Root>
 		</div>

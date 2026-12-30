@@ -15,7 +15,7 @@
 	<section class="flex items-center gap-4">
 		<ContentPicture
 			class="h-24 w-24 max-w-fit shrink-0 md:h-56 md:w-56"
-			src={`/images/${data.track.album.picturePath}`}
+			src={`/images/${data.track.album.imagePath}`}
 			alt="{data.track.title}'s picture"
 			contentType="albums"
 		/>
@@ -39,12 +39,12 @@
 					{/if}
 				{/each}
 			</div>
-			<p class="text-muted-foreground">{data.track.scrobble_count} scrobbles</p>
-			{#if data.track.music_brainz_id != null}
+			<p class="text-muted-foreground">{data.track.scrobbleCount} scrobbles</p>
+			{#if data.track.musicBrainzID != null}
 				<Button
 					variant="ghost"
 					size="icon-lg"
-					href="https://musicbrainz.org/recording/{data.track.music_brainz_id}"
+					href="https://musicbrainz.org/recording/{data.track.musicBrainzID}"
 					target="_blank"
 				>
 					<MusicBrainzLogo />

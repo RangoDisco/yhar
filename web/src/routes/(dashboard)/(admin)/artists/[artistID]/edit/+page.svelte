@@ -16,7 +16,7 @@
 
 	let { data } = $props();
 
-	let pictureUrl = $derived(data.artist.picture?.path);
+	let pictureUrl = $derived(data.artist.image?.path);
 	let submitError = $state<string | null>(null);
 
 	// It's ok, we want to reference it only at mount.
@@ -26,7 +26,7 @@
 		initialInput: {
 			name: data.artist.name,
 			musicbrainzID: data.artist.musicBrainzID ?? undefined,
-			imageID: data.artist.picture?.id
+			imageID: data.artist.image?.id
 		}
 	});
 

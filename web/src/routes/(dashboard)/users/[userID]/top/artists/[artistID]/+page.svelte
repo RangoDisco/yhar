@@ -20,7 +20,7 @@
 	<section class="flex w-full items-start gap-8">
 		<ContentPicture
 			class="h-24 w-24 max-w-fit shrink-0 md:h-56 md:w-56"
-			src={`/images/${data.artist.picturePath}`}
+			src={`/images/${data.artist.imagePath}`}
 			alt="{data.artist.name}'s picture"
 			contentType="artists"
 		/>
@@ -36,12 +36,12 @@
 					</Button>
 				{/if}
 			</div>
-			<p class="text-muted-foreground">{data.artist.scrobble_count} total listens</p>
-			{#if data.artist.music_brainz_id != null}
+			<p class="text-muted-foreground">{data.artist.scrobbleCount} total listens</p>
+			{#if data.artist.musicBrainzID != null}
 				<Button
 					variant="ghost"
 					size="icon-lg"
-					href="https://musicbrainz.org/artist/{data.artist.music_brainz_id}"
+					href="https://musicbrainz.org/artist/{data.artist.musicBrainzID}"
 					target="_blank"
 				>
 					<MusicBrainzLogo />
@@ -74,7 +74,7 @@
 					<div class={i >= 6 ? 'hidden lg:block' : ''}>
 						<ContentCard
 							title={album.title}
-							pictureUrl={`/images/${album.picturePath}`}
+							pictureUrl={`/images/${album.imagePath}`}
 							contentType="albums"
 							contentID={album.id}
 						/>
@@ -93,8 +93,8 @@
 						<ContentListItem
 							index={i + 1}
 							title={track.title}
-							pictureUrl={`/images/${track.picturePath}`}
-							scrobbleCount={track.scrobble_count}
+							pictureUrl={`/images/${track.imagePath}`}
+							scrobbleCount={track.scrobbleCount}
 							parentType="albums"
 							parents={[track.album]}
 							contentType="tracks"

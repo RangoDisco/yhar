@@ -28,15 +28,15 @@
 					index={firstIndex + i}
 					contentID={album.id.toString()}
 					title={album.title}
-					pictureUrl={`/images/${album.picturePath}`}
-					scrobbleCount={album.scrobble_count}
+					pictureUrl={`/images/${album.imagePath}`}
+					scrobbleCount={album.scrobbleCount}
 					parentType="artists"
 					parents={album.artists}
 					contentType="albums"
 				/>
 			{/each}
 			<Paginator
-				totalCount={data.albums.pagination.total_count}
+				totalCount={data.albums.pagination.totalCount}
 				page={currentPage}
 				perPage={PER_PAGE}
 			/>

@@ -36,7 +36,7 @@ export function createContentSearch(options: ContentSearchOptions = {}) {
 		} else {
 			results = [...results, ...json.results];
 		}
-		hasNextPage = json.pagination.has_next_page;
+		hasNextPage = json.pagination.hasNextPage;
 		currentPage = page;
 	};
 

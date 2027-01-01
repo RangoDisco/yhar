@@ -29,6 +29,7 @@ type Services struct {
 	Artist        *services.ArtistService
 	Auth          *services.AuthService
 	Image         *services.ImageService
+	Import        *services.ImportService
 	Metadata      *services.MetadataService
 	Parameter     *services.ParameterService
 	Scrobble      *services.ScrobbleService
@@ -45,6 +46,7 @@ type Handlers struct {
 	Auth          *handlers.AuthHandler
 	Health        *handlers.HealthHandler
 	Image         *handlers.ImageHandler
+	Import        *handlers.ImportHandler
 	Parameter     *handlers.ParameterHandler
 	Scrobble      *handlers.ScrobbleHandler
 	ScrobbleStats *handlers.ScrobbleStatsHandler
@@ -57,7 +59,8 @@ type Pollers struct {
 }
 
 type Importers struct {
-	Maloja importers.Importer
+	Maloja       importers.Importer
+	ListenBrainz *importers.ListenBrainzImporter
 }
 
 func AutoWire(db *gorm.DB, env *Env) (*Repositories, *Services, *Handlers, *Pollers, *Importers) {
@@ -76,12 +79,12 @@ func AutoWire(db *gorm.DB, env *Env) (*Repositories, *Services, *Handlers, *Poll
 	}
 
 	pvds := []providers.MetadataProvider{
-		providers.NewMusicBrainzProvider(),
+		providers.NewMusicBrainzProvider(env.MusicBrainzInstance, env.MusicBrainzRateLimit),
 		providers.NewDeezerProvider(),
 	}
 
 	imageService := services.NewImageService(repos.Image)
-
+	importService := services.NewImportService()
 	artistService := services.NewArtistService(repos.Artist, imageService)
 	albumService := services.NewAlbumService(repos.Album, artistService, imageService)
 	metaService := services.NewMetadataService(pvds)
@@ -99,6 +102,7 @@ func AutoWire(db *gorm.DB, env *Env) (*Repositories, *Services, *Handlers, *Poll
 		Artist:        artistService,
 		Auth:          authService,
 		Image:         imageService,
+		Import:        importService,
 		Metadata:      metaService,
 		Parameter:     paramService,
 		Scrobble:      scrobbleService,
@@ -113,21 +117,23 @@ func AutoWire(db *gorm.DB, env *Env) (*Repositories, *Services, *Handlers, *Poll
 		Subsonic: pollers.NewSubsonicPoller(svs.Session, repos.Session, env.SubsonicBaseURL, env.SubsonicUser, env.SubsonicPassword),
 	}
 
+	impts := &Importers{
+		Maloja:       importers.NewMalojaImporter(svs.Scrobble),
+		ListenBrainz: importers.NewListenBrainzImporter(svs.Scrobble),
+	}
+
 	hdls := &Handlers{
 		Album:         handlers.NewAlbumHandler(svs.Album),
 		Auth:          handlers.NewAuthHandler(svs.Auth),
 		Artist:        handlers.NewArtistHandler(svs.Artist),
 		Health:        handlers.NewHealthHandler(),
 		Image:         handlers.NewImageHandler(svs.Image),
+		Import:        handlers.NewImportHandler(impts.ListenBrainz, svs.Import),
 		Parameter:     handlers.NewParameterHandler(svs.Parameter),
 		User:          handlers.NewUserHandler(svs.Auth, svs.User),
 		Scrobble:      handlers.NewScrobbleHandler(plrs.Subsonic, svs.Scrobble),
 		ScrobbleStats: handlers.NewScrobbleStatsHandler(svs.ScrobbleStats),
 		Search:        handlers.NewSearchHandler(svs.Search),
-	}
-
-	impts := &Importers{
-		Maloja: importers.NewMalojaImporter(svs.Scrobble),
 	}
 
 	return repos, svs, hdls, plrs, impts

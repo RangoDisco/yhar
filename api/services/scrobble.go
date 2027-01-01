@@ -98,7 +98,7 @@ func (s *ScrobbleService) Delete(ctx context.Context, scrobble *models.Scrobble)
 // getOrCreateTrack finds or create all content (track, album, artists) related to the scrobble
 func (s *ScrobbleService) getOrCreateTrack(ctx context.Context, entry *dto.UnifiedScrobbleEntry) (*models.Track, error) {
 	// First, try to find existing track
-	existingTrack, err := s.track.GetByScrobbleInfo(ctx, entry.Title, entry.Artist, entry.MusicBrainzID)
+	existingTrack, err := s.track.GetByScrobbleInfo(ctx, entry.Title, entry.GetMainArtist(), entry.MusicBrainzID)
 
 	// TODO: check if err is not found with custom type
 	if err == nil {
@@ -127,7 +127,7 @@ func (s *ScrobbleService) getOrCreateTrack(ctx context.Context, entry *dto.Unifi
 	if err != nil {
 		// could happen if another routine inserted the same track first
 		if errors.Is(err, gorm.ErrDuplicatedKey) {
-			return s.track.GetByScrobbleInfo(ctx, metadata.Track.Title, entry.Artist, metadata.Track.MBID)
+			return s.track.GetByScrobbleInfo(ctx, metadata.Track.Title, entry.GetMainArtist(), metadata.Track.MBID)
 		}
 		return nil, err
 	}

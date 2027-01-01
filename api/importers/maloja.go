@@ -106,7 +106,7 @@ func (i *MalojaImporter) importScrobble(ctx context.Context, scrobble malojaScro
 	}
 
 	slog.Debug("scrobble imported successfully",
-		slog.String("artist", uScrobble.Artist),
+		slog.String("artist", uScrobble.GetMainArtist()),
 		slog.String("track", uScrobble.Title),
 	)
 
@@ -121,8 +121,8 @@ func (i *MalojaImporter) parseToUnifiedScrobble(ctx context.Context, scrobble ma
 	return &dto.UnifiedScrobbleEntry{
 		Title:      scrobble.Track.Title,
 		ListenedAt: time.Unix(scrobble.Time, 0),
-		Artist:     scrobble.Track.Artists[0],
-		Album:      scrobble.Track.Album.Title,
+		Artists:    []dto.ArtistEntry{{Name: scrobble.Track.Artists[0]}},
+		Album:      dto.AlbumEntry{Title: scrobble.Track.Album.Title},
 		Origin:     models.ScrobbleOriginSubsonic,
 	}, nil
 }

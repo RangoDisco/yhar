@@ -170,8 +170,8 @@ func (p *SubsonicPoller) parseToUnifiedScrobble(entry response.Entry) *dto.Unifi
 		Username:      entry.Username,
 		Title:         entry.Title,
 		MusicBrainzID: entry.MusicBrainzID,
-		Album:         entry.Album,
-		Artist:        entry.Artist,
+		Album:         dto.AlbumEntry{Title: entry.Album},
+		Artists:       []dto.ArtistEntry{{Name: entry.Artist}},
 		Duration:      entry.Duration,
 		Origin:        models.ScrobbleOriginSubsonic,
 	}

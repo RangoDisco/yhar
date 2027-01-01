@@ -7,11 +7,10 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/rangodisco/yhar/api/dto"
+	"github.com/rangodisco/yhar/api/common"
 )
 
 type DeezerProvider struct {
-	name    string
 	baseURL string
 }
 
@@ -36,18 +35,19 @@ type Album struct {
 
 func NewDeezerProvider() MetadataProvider {
 	return &DeezerProvider{
-		name:    "deezer",
 		baseURL: "https://api.deezer.com/search",
 	}
 }
 
-func (d *DeezerProvider) Name() string {
-	return d.name
+func (d *DeezerProvider) GetTrack(ctx context.Context, id, album string) (*TrackMetadata, error) {
+	return nil, common.ErrNotImplemented
+}
+func (d *DeezerProvider) SearchTrack(ctx context.Context, title, artist, album string) (*TrackMetadata, error) {
+	return nil, common.ErrNotImplemented
 }
 
-func (d *DeezerProvider) GetTrackByInfos(ctx context.Context, infos dto.UnifiedScrobbleEntry) (*TrackMetadata, error) {
-
-	return nil, fmt.Errorf("method is not implemented")
+func (d *DeezerProvider) GetAlbum(ctx context.Context, id string) (*AlbumMetadata, error) {
+	return nil, common.ErrNotImplemented
 }
 
 func (d *DeezerProvider) GetArtistImage(ctx context.Context, _, name string) (string, error) {
@@ -72,7 +72,7 @@ func (d *DeezerProvider) GetArtistImage(ctx context.Context, _, name string) (st
 	return artist.Picture, nil
 }
 
-func (d *DeezerProvider) GetAlbumImage(ctx context.Context, title, artist string) (string, error) {
+func (d *DeezerProvider) GetAlbumImage(ctx context.Context, _, title, artist string) (string, error) {
 	params := url.Values{
 		"q": {title},
 	}

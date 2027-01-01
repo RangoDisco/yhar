@@ -9,9 +9,10 @@ import (
 type ScrobbleOrigin string
 
 const (
-	ScrobbleOriginSubsonic ScrobbleOrigin = "SUBSONIC"
-	ScrobbleOriginYoutube  ScrobbleOrigin = "YOUTUBE"
-	ScrobbleOriginUnknown  ScrobbleOrigin = "UNKNOWN"
+	ScrobbleOriginListenBrainz ScrobbleOrigin = "LISTENBRAINZ"
+	ScrobbleOriginSubsonic     ScrobbleOrigin = "SUBSONIC"
+	ScrobbleOriginYoutube      ScrobbleOrigin = "YOUTUBE"
+	ScrobbleOriginUnknown      ScrobbleOrigin = "UNKNOWN"
 )
 
 func (so *ScrobbleOrigin) Scan(value any) error {

@@ -40,6 +40,8 @@ func NewScrobbleService(
 	}
 }
 
+var ErrScrobbleAlreadyExists = errors.New("scrobble already exists")
+
 // HandleNewScrobble takes a subsonic getNowPlaying entry, fetches/creates associated content and persists a new Scrobble
 func (s *ScrobbleService) HandleNewScrobble(ctx context.Context, entry *dto.UnifiedScrobbleEntry) (*models.Scrobble, error) {
 	// TODO: validate entry
@@ -69,7 +71,7 @@ func (s *ScrobbleService) HandleNewScrobble(ctx context.Context, entry *dto.Unif
 	err = s.repo.Persist(ctx, scrobble)
 	if err != nil {
 		if errors.Is(err, gorm.ErrDuplicatedKey) {
-			return nil, fmt.Errorf("scrobble already exists")
+			return nil, ErrScrobbleAlreadyExists
 		}
 		return nil, err
 	}

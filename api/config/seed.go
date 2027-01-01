@@ -51,6 +51,7 @@ func seedPermissions(db *gorm.DB) error {
 		models.PermissionImageUpload,
 		models.PermissionManualScrobble,
 		models.PermissionCreateUser,
+		models.PermissionImportScrobbles,
 	}
 
 	for _, n := range pn {
@@ -65,14 +66,23 @@ func seedPermissions(db *gorm.DB) error {
 		perms = append(perms, perm)
 	}
 
-	// Admins get all permissions
 	var adminRole models.Role
 	db.Where("name = ?", models.RoleAdmin).First(&adminRole)
+	var userRole models.Role
+	db.Where("name = ?", models.RoleUser).First(&userRole)
 
 	for _, p := range perms {
+		// Admins get all permissions
 		err := db.Model(&adminRole).Association("Permissions").Append(&p)
 		if err != nil {
 			return err
+		}
+
+		if p.Name == models.PermissionImportScrobbles {
+			err = db.Model(&userRole).Association("Permissions").Append(&p)
+			if err != nil {
+				return err
+			}
 		}
 	}
 

@@ -34,91 +34,105 @@ func (s *MetadataService) GetInfoByScrobble(ctx context.Context, entry *dto.Unif
 	info, err := s.enrichMetadata(ctx, entry)
 	if err != nil {
 		// Still create manual track infos for tracks without metadata (unreleased, custom songs, etc.)
-		manualInfos, manualErr := s.buildManualProviderInfos(entry)
-		if manualErr != nil {
-			return nil, err
-		}
-		return manualInfos, nil
+		return &providers.InfoResponse{Track: convertEntryToMetadata(entry)}, nil
 	}
 
 	return info, nil
 }
 
-func (s *MetadataService) enrichMetadata(ctx context.Context, infos *dto.UnifiedScrobbleEntry) (*providers.InfoResponse, error) {
-	var trackInfo *providers.TrackMetadata
-	var errs []error
+func (s *MetadataService) enrichMetadata(ctx context.Context, entry *dto.UnifiedScrobbleEntry) (*providers.InfoResponse, error) {
+	track := convertEntryToMetadata(entry)
 
-	// First always try MusicBrainz as it's the most complete
-	mBProvider := s.findProviderByName("musicbrainz")
-	if mBProvider != nil {
-		track, err := mBProvider.GetTrackByInfos(ctx, *infos)
-		if err == nil && track != nil {
-			trackInfo = track
-		} else {
-			errs = append(errs, fmt.Errorf("muscibrainz provider: %w", err))
+	if !entry.IsAlreadyComplete() {
+		pTrack, err := s.fetchTrack(ctx, entry)
+		if err != nil {
+			return nil, err
 		}
+
+		track = *pTrack
 	}
 
-	// If track info is still nil after all providers were called, return the errors
-	if trackInfo == nil {
-		return nil, fmt.Errorf("%w, %v", ErrNoMetadataFound, errors.Join(errs...))
+	albumID := entry.Album.MusicBrainzID
+	if albumID == "" && track.Album.MBID != nil {
+		albumID = *track.Album.MBID
 	}
 
-	if trackInfo.Album.ImageURL == "" {
-		// Fallback to deezer for album image
-		dzProvider := s.findProviderByName("deezer")
-		img, err := dzProvider.GetAlbumImage(ctx, trackInfo.Album.Title, trackInfo.Album.Artists[0].Name)
-		if err == nil {
-			trackInfo.Album.ImageURL = img
-		}
+	if albumID == "" {
+		return nil, fmt.Errorf("%w: track has no album", ErrNoMetadataFound)
 	}
 
-	// TODO: Maybe handle errs and log ?
-	s.addPicturesToArtists(ctx, trackInfo)
-
-	return &providers.InfoResponse{
-		Track: *trackInfo,
-	}, nil
-}
-
-func (s *MetadataService) buildManualProviderInfos(infos *dto.UnifiedScrobbleEntry) (*providers.InfoResponse, error) {
-	duration, err := time.ParseDuration(fmt.Sprintf("%ss", infos.Duration))
+	album, err := s.fetchAlbum(ctx, albumID)
 	if err != nil {
 		return nil, err
 	}
 
-	var albumTitle string
-	if infos.Album == "" {
-		albumTitle = infos.Title
+	if entry.Album.ImageURL != "" {
+		album.ImageURL = entry.Album.ImageURL
 	} else {
-		albumTitle = infos.Album
+		album.ImageURL = s.fetchAlbumImage(ctx, albumID, album)
 	}
 
-	artists := []providers.ArtistMetadata{{Name: infos.Artist, SortName: infos.Artist, ImageUrl: "", MBID: nil}}
-	return &providers.InfoResponse{
-		Track: providers.TrackMetadata{
-			Title:   infos.Title,
-			Artists: artists,
-			Album: providers.AlbumMetadata{
-				Title:     albumTitle,
-				MBID:      nil,
-				Artists:   artists,
-				AlbumType: "",
-			},
-			Duration: duration,
-			ISRC:     "",
-			MBID:     infos.MusicBrainzID,
-		},
-	}, nil
+	track.Album = *album
+
+	// TODO: Maybe handle errs and log ?
+	s.addPicturesToArtists(ctx, &track)
+
+	return &providers.InfoResponse{Track: track}, nil
 }
 
-func (s *MetadataService) findProviderByName(name string) providers.MetadataProvider {
+func convertEntryToMetadata(entry *dto.UnifiedScrobbleEntry) providers.TrackMetadata {
+	duration, _ := time.ParseDuration(entry.Duration + "s")
+
+	artists := make([]providers.ArtistMetadata, 0, len(entry.Artists))
+	for _, a := range entry.Artists {
+		artist := providers.ArtistMetadata{Name: a.Name, SortName: a.Name}
+		if a.MusicBrainzID != "" {
+			artist.MBID = &a.MusicBrainzID
+		}
+		artists = append(artists, artist)
+	}
+
+	album := providers.AlbumMetadata{
+		ImageURL: entry.Album.ImageURL,
+		Artists:  artists,
+	}
+
+	if entry.Album.Title == "" {
+		album.Title = entry.Title
+	} else {
+		album.Title = entry.Album.Title
+	}
+
+	if entry.Album.MusicBrainzID != "" {
+		album.MBID = &entry.Album.MusicBrainzID
+	}
+
+	return providers.TrackMetadata{
+		Title:    entry.Title,
+		MBID:     entry.MusicBrainzID,
+		Artists:  artists,
+		Duration: duration,
+		Album:    album,
+	}
+}
+
+// fetchTrack loops over each provider and tries to fetch the track either by its MBID or by a search query.
+func (s *MetadataService) fetchTrack(ctx context.Context, entry *dto.UnifiedScrobbleEntry) (*providers.TrackMetadata, error) {
 	for _, p := range s.providers {
-		if p.Name() == name {
-			return p
+		var pTrack *providers.TrackMetadata
+		var err error
+		if entry.MusicBrainzID != nil {
+			pTrack, err = p.GetTrack(ctx, *entry.MusicBrainzID, entry.Album.Title)
+		} else {
+			pTrack, err = p.SearchTrack(ctx, entry.Title, entry.GetMainArtist(), entry.Album.Title)
+		}
+
+		if err == nil {
+			return pTrack, nil
 		}
 	}
-	return nil
+
+	return nil, fmt.Errorf("%w: track not found", ErrNoMetadataFound)
 }
 
 func isSameArtist(a, b providers.ArtistMetadata) bool {
@@ -133,23 +147,29 @@ func isSameArtist(a, b providers.ArtistMetadata) bool {
 	return *a.MBID == *b.MBID
 }
 
-func (s *MetadataService) addPicturesToArtists(ctx context.Context, trackInfo *providers.TrackMetadata) {
-	dProvider := s.findProviderByName("deezer")
-	if dProvider == nil {
-		return
+func (s *MetadataService) fetchArtistImage(ctx context.Context, artist providers.ArtistMetadata) string {
+	var mbid string
+	if artist.MBID != nil {
+		mbid = *artist.MBID
 	}
 
+	for _, p := range s.providers {
+		img, err := p.GetArtistImage(ctx, mbid, artist.Name)
+		if err == nil && img != "" {
+			return img
+		}
+	}
+
+	return ""
+}
+
+func (s *MetadataService) addPicturesToArtists(ctx context.Context, trackInfo *providers.TrackMetadata) {
 	for i, trackArtist := range trackInfo.Artists {
 		if trackArtist.ImageUrl != "" {
 			continue
 		}
 
-		img, err := dProvider.GetArtistImage(ctx, "", trackArtist.Name)
-		if err != nil {
-			continue
-		}
-
-		trackInfo.Artists[i].ImageUrl = img
+		trackInfo.Artists[i].ImageUrl = s.fetchArtistImage(ctx, trackArtist)
 	}
 
 	for i, albumArtists := range trackInfo.Album.Artists {
@@ -164,12 +184,34 @@ func (s *MetadataService) addPicturesToArtists(ctx context.Context, trackInfo *p
 
 		// Fetch artist image URL
 		if !alreadyHasImg {
-			img, err := dProvider.GetArtistImage(ctx, "", albumArtists.Name)
-			if err != nil {
-				continue
-			}
-
-			trackInfo.Album.Artists[i].ImageUrl = img
+			trackInfo.Album.Artists[i].ImageUrl = s.fetchArtistImage(ctx, albumArtists)
 		}
 	}
+}
+
+// fetchAlbum loops over each provider and tries to fetch the album either by its MBID or by a search query.
+func (s *MetadataService) fetchAlbum(ctx context.Context, mbid string) (*providers.AlbumMetadata, error) {
+	for _, p := range s.providers {
+		album, err := p.GetAlbum(ctx, mbid)
+		if err == nil {
+			return album, nil
+		}
+	}
+
+	return nil, fmt.Errorf("%w: album not found", ErrNoMetadataFound)
+}
+
+func (s *MetadataService) fetchAlbumImage(ctx context.Context, mbid string, album *providers.AlbumMetadata) string {
+	if len(album.Artists) == 0 {
+		return ""
+	}
+
+	for _, p := range s.providers {
+		img, err := p.GetAlbumImage(ctx, mbid, album.Title, album.Artists[0].Name)
+		if err == nil && img != "" {
+			return img
+		}
+	}
+
+	return ""
 }

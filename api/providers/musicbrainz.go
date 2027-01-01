@@ -11,7 +11,6 @@ import (
 
 	"github.com/rangodisco/yhar/api/common"
 	"github.com/rangodisco/yhar/api/consts"
-	"github.com/rangodisco/yhar/api/dto"
 	"golang.org/x/time/rate"
 )
 
@@ -55,12 +54,6 @@ type releaseGroup struct {
 	PrimaryType string `json:"primary-type"`
 }
 
-type releaseWithDetails struct {
-	release
-	ReleaseGroup releaseGroup `json:"release-group"`
-	CoverURL     string       `json:"cover-url"`
-}
-
 type coverArtResponse struct {
 	Images  []coverArtImage `json:"images"`
 	Release string          `json:"release"`
@@ -72,7 +65,6 @@ type coverArtImage struct {
 }
 
 type MusicBrainzProvider struct {
-	name         string
 	baseURL      string
 	coverBaseURL string
 	userAgent    string
@@ -82,7 +74,6 @@ type MusicBrainzProvider struct {
 
 func NewMusicBrainzProvider() MetadataProvider {
 	return &MusicBrainzProvider{
-		name:         "musicbrainz",
 		baseURL:      baseURL,
 		coverBaseURL: coverBaseURL,
 		userAgent:    "yhar/" + consts.Version + " - https://github.com/rangodisco/yhar",
@@ -90,45 +81,9 @@ func NewMusicBrainzProvider() MetadataProvider {
 	}
 }
 
-func (p *MusicBrainzProvider) Name() string {
-	return p.name
-}
-
-func (p *MusicBrainzProvider) GetTrackByInfos(ctx context.Context, data dto.UnifiedScrobbleEntry) (*TrackMetadata, error) {
-	if data.MusicBrainzID == nil && data.Title == "" {
-		return nil, errors.New("no MBID nor title was provided")
-	}
-
-	var rec *recording
-	var err error
-
-	// If MBID is provided, use it
-	if data.MusicBrainzID != nil {
-		rec, err = p.getTrackByMBID(ctx, data.MusicBrainzID)
-	} else {
-		// Otherwise, search by title and artist
-		rec, err = p.searchTrack(ctx, data.Title, data.Artist, data.Album)
-	}
-
-	if err != nil {
-		return nil, fmt.Errorf("unable to search track: %w", err)
-	}
-
-	track := p.convertRecordingToTrack(ctx, rec)
-
-	// Find the "best" release and put it as track
-	album, err := p.findBestRelease(ctx, rec.Releases, data.Album)
-	if err != nil {
-		return nil, fmt.Errorf("unable to find best release: %w", err)
-	}
-
-	track.Album = *album
-
-	return track, nil
-}
-
-func (p *MusicBrainzProvider) getTrackByMBID(ctx context.Context, mbid *string) (*recording, error) {
-	endpoint := fmt.Sprintf("%s/recording/%s", p.baseURL, *mbid)
+// GetTrack fetches a recording by its mbid on Musicbrainz's API and returns a standardized TrackMetadata Provider response
+func (p *MusicBrainzProvider) GetTrack(ctx context.Context, id, album string) (*TrackMetadata, error) {
+	endpoint := fmt.Sprintf("%s/recording/%s", p.baseURL, id)
 	params := url.Values{
 		"fmt": {"json"},
 	}
@@ -140,10 +95,10 @@ func (p *MusicBrainzProvider) getTrackByMBID(ctx context.Context, mbid *string) 
 		return nil, fmt.Errorf("unable to fetch recording by ID : %w", err)
 	}
 
-	return &recordingRes, nil
+	return p.convertRecordingToTrack(&recordingRes, album), nil
 }
 
-func (p *MusicBrainzProvider) searchTrack(ctx context.Context, title, artist, album string) (*recording, error) {
+func (p *MusicBrainzProvider) SearchTrack(ctx context.Context, title, artist, album string) (*TrackMetadata, error) {
 	endpoint := fmt.Sprintf("%s/recording", p.baseURL)
 	query := fmt.Sprintf(`recording:"%s"`, common.EscapeLucene(title))
 
@@ -175,10 +130,6 @@ func (p *MusicBrainzProvider) searchTrack(ctx context.Context, title, artist, al
 		return nil, errors.New("no recording found")
 	}
 
-	if len(recordingRes.Recordings) == 1 {
-		return &recordingRes.Recordings[0], nil
-	}
-
 	bestCandidate := recordingRes.Recordings[0]
 	for _, rec := range recordingRes.Recordings {
 		if len(rec.Releases) > len(bestCandidate.Releases) {
@@ -186,16 +137,16 @@ func (p *MusicBrainzProvider) searchTrack(ctx context.Context, title, artist, al
 		}
 	}
 
-	return &bestCandidate, nil
+	return p.convertRecordingToTrack(&bestCandidate, album), nil
 }
 
 // GetArtistImage is not implemented by this provider as MusicBrainz doesn't provide images for artists
 func (p *MusicBrainzProvider) GetArtistImage(ctx context.Context, mbid, name string) (string, error) {
-	return "", fmt.Errorf("not implemented")
+	return "", common.ErrNotImplemented
 }
 
 // convertRecordingToTrack converts a MusicBrainz's recording response to a standardized TrackMetadata Provider response
-func (p *MusicBrainzProvider) convertRecordingToTrack(ctx context.Context, rec *recording) *TrackMetadata {
+func (p *MusicBrainzProvider) convertRecordingToTrack(rec *recording, album string) *TrackMetadata {
 	track := &TrackMetadata{
 		Title:    rec.Title,
 		MBID:     &rec.ID,
@@ -213,16 +164,20 @@ func (p *MusicBrainzProvider) convertRecordingToTrack(ctx context.Context, rec *
 	}
 	track.Artists = artists
 
+	best := p.findBestRelease(rec.Releases, album)
+	if best != nil {
+		track.Album = AlbumMetadata{Title: best.Title, MBID: &best.ID}
+	}
+
 	return track
 }
 
 // convertReleaseToAlbum converts MusicBrainz's release response to a standardized AlbumMetadata Provider response
-func (p *MusicBrainzProvider) convertReleaseToAlbum(ctx context.Context, releaseDetails *releaseWithDetails) *AlbumMetadata {
+func (p *MusicBrainzProvider) convertReleaseToAlbum(releaseDetails *release) *AlbumMetadata {
 	album := &AlbumMetadata{
 		Title:     releaseDetails.Title,
 		MBID:      &releaseDetails.ID,
 		AlbumType: releaseDetails.ReleaseGroup.PrimaryType,
-		ImageURL:  releaseDetails.CoverURL,
 	}
 
 	// Convert Artists
@@ -240,10 +195,10 @@ func (p *MusicBrainzProvider) convertReleaseToAlbum(ctx context.Context, release
 	return album
 }
 
-// findBestRelease selects the "best" release and fetch its complete metadata
-func (p *MusicBrainzProvider) findBestRelease(ctx context.Context, releases []release, albumTitle string) (*AlbumMetadata, error) {
+// findBestRelease selects the "best" release
+func (p *MusicBrainzProvider) findBestRelease(releases []release, albumTitle string) *release {
 	if len(releases) == 0 {
-		return nil, fmt.Errorf("no releases were found")
+		return nil
 	}
 
 	// I have no fucking clue on how to determine the best release, so
@@ -261,51 +216,38 @@ func (p *MusicBrainzProvider) findBestRelease(ctx context.Context, releases []re
 		}
 	}
 
-	// Including release doesn't include its cover so we have to fetch it
-	details, err := p.getReleaseDetails(ctx, bestRelease.ID)
-	if err != nil {
-		return nil, fmt.Errorf("unable to get album's cover: %w", err)
-	}
-
-	album := p.convertReleaseToAlbum(ctx, details)
-
-	return album, nil
+	return &bestRelease
 }
 
-// getReleaseDetails fetches complete release information from MusicBrainz.
-func (p *MusicBrainzProvider) getReleaseDetails(ctx context.Context, releaseID string) (*releaseWithDetails, error) {
-	endpoint := fmt.Sprintf("%s/release/%s", p.baseURL, releaseID)
+// GetAlbum fetches complete release information from MusicBrainz.
+func (p *MusicBrainzProvider) GetAlbum(ctx context.Context, id string) (*AlbumMetadata, error) {
+	endpoint := fmt.Sprintf("%s/release/%s", p.baseURL, id)
 	params := url.Values{
 		"fmt": {"json"},
 	}
 	params.Set("inc", strings.Join([]string{"artists", "artist-credits", "release-groups"}, "+"))
 
-	var details releaseWithDetails
+	var details release
 	err := sendRequest(ctx, endpoint, p.limiter, &p.userAgent, params, &details)
 	if err != nil {
 		return nil, fmt.Errorf("unable to fetch release details: %w", err)
 	}
 
-	// Also fetch the album cover
-	cover, err := p.getAlbumCover(ctx, releaseID)
-	if err != nil {
-		return nil, err
-	}
-
-	details.CoverURL = cover
-
-	return &details, nil
+	return p.convertReleaseToAlbum(&details), nil
 }
 
-// getAlbumCover fetches the album cover URL from Cover Art Archive.
+// GetAlbumImage fetches the album cover URL from Cover Art Archive.
 // 307 redirect to an index.json file, if there is a release with this MBID.
 // 400 if {mbid} cannot be parsed as a valid UUID.
 // 404 if there is no release with this MBID.
 // 405 if the request method is not one of GET or HEAD.
 // 406 if the server is unable to generate a response suitable to the Accept header.
 // 503 if the user has exceeded their rate limit.
-func (p *MusicBrainzProvider) getAlbumCover(ctx context.Context, releaseID string) (string, error) {
-	endpoint := fmt.Sprintf("%s/release/%s", p.coverBaseURL, releaseID)
+func (p *MusicBrainzProvider) GetAlbumImage(ctx context.Context, mbid, title, artist string) (string, error) {
+	if mbid == "" {
+		return "", nil
+	}
+	endpoint := fmt.Sprintf("%s/release/%s", p.coverBaseURL, mbid)
 
 	var coverResp coverArtResponse
 	err := sendRequest(ctx, endpoint, p.limiter, &p.userAgent, nil, &coverResp)
@@ -327,8 +269,4 @@ func (p *MusicBrainzProvider) getAlbumCover(ctx context.Context, releaseID strin
 	}
 
 	return "", nil
-}
-
-func (p *MusicBrainzProvider) GetAlbumImage(ctx context.Context, title, artist string) (string, error) {
-	panic("not implemented yet")
 }

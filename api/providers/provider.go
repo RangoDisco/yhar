@@ -10,7 +10,6 @@ import (
 	"net/url"
 	"time"
 
-	"github.com/rangodisco/yhar/api/dto"
 	"golang.org/x/time/rate"
 )
 
@@ -45,15 +44,16 @@ type AlbumMetadata struct {
 var httpClient = &http.Client{Timeout: 10 * time.Second}
 
 type MetadataProvider interface {
-	Name() string
-	// GetTrackByInfos fetches a track from the scrobble data
-	GetTrackByInfos(ctx context.Context, infos dto.UnifiedScrobbleEntry) (*TrackMetadata, error)
-
+	// GetTrack fetches a track by its mbid
+	GetTrack(ctx context.Context, id, album string) (*TrackMetadata, error)
+	// SearchTrack search a track by trying to match title with other release details
+	SearchTrack(ctx context.Context, title, artist, album string) (*TrackMetadata, error)
+	// GetAlbum fetches an album by its mbid
+	GetAlbum(ctx context.Context, id string) (*AlbumMetadata, error)
 	// GetArtistImage fetches an artist's image URL (not all providers support it)
 	GetArtistImage(ctx context.Context, mbid, name string) (string, error)
-
 	// GetAlbumImage fetches an album's image URL (not all providers support it)
-	GetAlbumImage(ctx context.Context, title, artist string) (string, error)
+	GetAlbumImage(ctx context.Context, mbid, title, artist string) (string, error)
 }
 
 // sendRequest ensures to not exceed rate limit, execute the request and unmarshal the body into the given interface

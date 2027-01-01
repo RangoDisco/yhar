@@ -32,6 +32,8 @@ services:
       - SUBSONIC_USER=${SUBSONIC_USER}
       - SUBSONIC_PASSWORD=${SUBSONIC_PASSWORD}
       - SENTRY_DSN=${SENTRY_DSN:-}
+      - MUSICBRAINZ_INSTANCE=${MUSICBRAINZ_INSTANCE:-https://musicbrainz.org}
+      - MUSICBRAINZ_RATE_LIMIT=${MUSICBRAINZ_RATE_LIMIT:-1}
     restart: unless-stopped
     volumes:
       - ./images:/app/images

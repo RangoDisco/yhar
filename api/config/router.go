@@ -100,5 +100,8 @@ func SetupRouter(
 	userStats.GET("/scrobbles/total", h.ScrobbleStats.GetTotalListening)
 	userStats.GET("/scrobbles/daily-avg", h.ScrobbleStats.GetAvgDailyListens)
 
+	// Imports
+	protected.POST("imports/listenbrainz", middlewares.RequirePermissions([]models.PermissionName{models.PermissionImportScrobbles}), h.Import.UploadListenBrainz)
+
 	return r
 }

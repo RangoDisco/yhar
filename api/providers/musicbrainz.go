@@ -15,12 +15,8 @@ import (
 )
 
 const (
-	baseURL      = "https://musicbrainz.org/ws/2"
 	coverBaseURL = "https://coverartarchive.org"
-
-	// Used in the rate limiter to respect MusicBrainz's 1 req/s limit
-	requestsPerSecond = 1
-	burstSize         = 1
+	burstSize    = 1
 )
 
 type recording struct {
@@ -72,12 +68,12 @@ type MusicBrainzProvider struct {
 	limiter      *rate.Limiter
 }
 
-func NewMusicBrainzProvider() MetadataProvider {
+func NewMusicBrainzProvider(instanceURL, rateLimit string) MetadataProvider {
 	return &MusicBrainzProvider{
-		baseURL:      baseURL,
+		baseURL:      fmt.Sprintf("%s/ws/2", instanceURL),
 		coverBaseURL: coverBaseURL,
 		userAgent:    "yhar/" + consts.Version + " - https://github.com/rangodisco/yhar",
-		limiter:      rate.NewLimiter(rate.Every(requestsPerSecond*time.Second), burstSize),
+		limiter:      rate.NewLimiter(rate.Limit(common.ParseInt(rateLimit, 1)), burstSize),
 	}
 }
 

@@ -42,11 +42,18 @@ jobs:
           username: ${{github.actor}}
           password: ${{secrets.GITHUB_TOKEN}}
 
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@v3
+
       - name: Build & create API package
         uses: docker/build-push-action@v6
         with:
           context: .
           target: gin-release
+          platforms: linux/amd64,linux/arm64
           push: true
           build-args: |
             VERSION=${{github.ref_name}}
@@ -59,6 +66,7 @@ jobs:
         with:
           context: ./web
           target: web-prod
+          platforms: linux/amd64,linux/arm64
           push: true
           tags: |
             ghcr.io/rangodisco/yhar-web:${{github.ref_name}}
@@ -68,6 +76,7 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: ./caddy
+          platforms: linux/amd64,linux/arm64
           push: true
           tags: |
             ghcr.io/rangodisco/yhar-caddy:${{github.ref_name}}

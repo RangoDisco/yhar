@@ -33,7 +33,7 @@ func SetupRouter(
 	api.Use(middlewares.LoggerMiddleware())
 	api.Use(cors.Default())
 	api.Use(middlewares.SecurityMiddleware())
-	api.Use(middlewares.RateLimiter(ctx, 10, 20))
+	api.Use(middlewares.RateLimiter(ctx, 10, 100))
 	api.Use(middlewares.TimeoutMiddleware(10 * time.Second))
 
 	api.GET("/health", h.Health.Check)
@@ -42,7 +42,7 @@ func SetupRouter(
 	params.GET("/setup", h.Parameter.GetIsSetup)
 
 	// AUTH
-	authLimiter := middlewares.RateLimiter(ctx, rate.Every(time.Minute/5), 5)
+	authLimiter := middlewares.RateLimiter(ctx, rate.Every(10*time.Second), 5)
 	auth := api.Group("/auth")
 	auth.POST("/login", authLimiter, h.Auth.Login)
 	auth.POST("/refresh", authLimiter, h.Auth.Refresh)
@@ -101,7 +101,8 @@ func SetupRouter(
 	userStats.GET("/scrobbles/daily-avg", h.ScrobbleStats.GetAvgDailyListens)
 
 	// Imports
-	protected.POST("imports/listenbrainz", middlewares.RequirePermissions([]models.PermissionName{models.PermissionImportScrobbles}), h.Import.UploadListenBrainz)
+	importLimiter := middlewares.RateLimiter(ctx, rate.Every(time.Minute), 2)
+	protected.POST("imports/listenbrainz", importLimiter, middlewares.RequirePermissions([]models.PermissionName{models.PermissionImportScrobbles}), h.Import.UploadListenBrainz)
 
 	return r
 }

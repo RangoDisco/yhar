@@ -35,3 +35,11 @@ export const UpdateArtistSchema = v.object({
 	imageID: v.optional(v.pipe(v.number(), v.minValue(1, 'Image ID must be a positive integer'))),
 	musicbrainzID: v.optional(v.pipe(v.string(), v.uuid('MusicBrainz ID must be a valid UUID')))
 });
+
+export const ListenBrainzImportSchema = v.object({
+	file: v.pipe(
+		v.file('File is required'),
+		v.mimeType(['application/zip', 'application/x-zip-compressed'], 'File must be a ZIP file'),
+		v.maxSize(50 * 1024 * 1024, 'File size must be less than 50MB')
+	)
+});

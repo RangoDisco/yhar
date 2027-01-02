@@ -16,6 +16,12 @@ export const handle = (async ({ event, resolve }) => {
 		event.locals.user = user;
 	}
 
+	if (event.route.id?.includes('/(logged)')) {
+		if (!event.locals.user) {
+			redirect(302, '/auth/login');
+		}
+	}
+
 	if (event.route.id?.includes('/(admin)')) {
 		if (event.locals.user?.role !== 'ADMIN') {
 			redirect(302, '/');

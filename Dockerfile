@@ -1,11 +1,13 @@
 # Build the application from source
-FROM golang:1.27 AS gin-build-stage
+FROM --platform=$BUILDPLATFORM golang:1.27 AS gin-build-stage
 WORKDIR /app
 COPY go.mod go.sum ./
 RUN go mod download
 COPY . ./
 ARG VERSION=dev
-RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-X github.com/rangodisco/yhar/api/consts.Version=${VERSION}" -o /yhar-api ./cmd/
+ARG TARGETOS
+ARG TARGETARCH
+RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -ldflags="-X github.com/rangodisco/yhar/api/consts.Version=${VERSION}" -o /yhar-api ./cmd/
 
 FROM gin-build-stage AS gin-dev
 ENV GIN_MODE=debug

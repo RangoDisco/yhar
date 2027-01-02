@@ -6,6 +6,7 @@
 	import ContentSearch from '#lib/components/contentSearch/ContentSearch.svelte';
 	import { resolve } from '$app/paths';
 	import type { UserResponse } from '#lib/types/auth.ts';
+	import { Settings } from '@lucide/svelte';
 
 	type NavProps = {
 		targetUser?: UserResponse | null;
@@ -62,9 +63,18 @@
 	<Sidebar.Footer class="flex flex-col items-center">
 		<Sidebar.Menu>
 			<Sidebar.MenuItem>
+				<Sidebar.MenuButton>
+					{#snippet child({ props })}
+						<a href={resolve('/(dashboard)/(logged)/settings')} {...props}>
+							<Settings />
+							<span class="sr-only">Settings</span>
+						</a>
+					{/snippet}
+				</Sidebar.MenuButton>
+			</Sidebar.MenuItem>
+			<Sidebar.MenuItem>
 				<ModeToggler />
 			</Sidebar.MenuItem>
-
 			<Sidebar.MenuItem>
 				{#if currentUser}
 					<form method="POST" action="/auth/logout">
